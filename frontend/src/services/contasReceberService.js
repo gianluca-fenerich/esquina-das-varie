@@ -1,19 +1,7 @@
-
-const API_URL = "http://localhost:3000";
-
-async function requisitarDados(url, mensagemErro, opcoes = {}) {
-    const response = await fetch(url, opcoes);
-
-    const texto = await response.text();
-
-    const dados = texto ? JSON.parse(texto) : null;
-
-    if (!response.ok) {
-        throw new Error(dados?.mensagem || mensagemErro);
-    }
-
-    return dados;
-}
+import {
+    API_URL,
+    requisitarDados
+} from "./apiService";
 
 export async function listarContasReceber() {
     return requisitarDados(
@@ -22,7 +10,10 @@ export async function listarContasReceber() {
     );
 }
 
-export async function registrarRecebimento(contaReceberId, dadosRecebimento) {
+export async function registrarRecebimento(
+    contaReceberId,
+    dadosRecebimento
+) {
     return requisitarDados(
         `${API_URL}/contas-receber/${encodeURIComponent(contaReceberId)}/recebimentos`,
         "Erro ao registrar recebimento.",

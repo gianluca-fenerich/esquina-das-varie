@@ -1,16 +1,7 @@
-const API_URL = "http://localhost:3000";
-
-async function requisitarDados(url, mensagemErro, opcoes = {}) {
-    const response = await fetch(url, opcoes);
-    const texto = await response.text();
-    const dados = texto ? JSON.parse(texto) : {};
-
-    if (!response.ok) {
-        throw new Error(dados.mensagem || mensagemErro);
-    }
-
-    return dados;
-}
+import {
+    API_URL,
+    requisitarDados
+} from "./apiService";
 
 export async function finalizarVenda(dadosVenda) {
     return requisitarDados(

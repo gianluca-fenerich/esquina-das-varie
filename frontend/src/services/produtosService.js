@@ -1,17 +1,7 @@
-const API_URL = "http://localhost:3000";
-
-async function requisitarDados(url, mensagemErro, opcoes = {}) {
-    const response = await fetch(url, opcoes);
-
-    const texto = await response.text();
-    const dados = texto ? JSON.parse(texto) : {};
-
-    if (!response.ok) {
-        throw new Error(dados.mensagem || mensagemErro);
-    }
-
-    return dados;
-}
+import {
+    API_URL,
+    requisitarDados
+} from "./apiService";
 
 export async function listarProdutos() {
     return requisitarDados(
@@ -20,14 +10,18 @@ export async function listarProdutos() {
     );
 }
 
-export async function buscarProdutoPorCodigoBarras(codigoBarras) {
+export async function buscarProdutoPorCodigoBarras(
+    codigoBarras
+) {
     return requisitarDados(
         `${API_URL}/produtos/codigo-barras/${encodeURIComponent(codigoBarras)}`,
         "Erro ao buscar produto."
     );
 }
 
-export async function consultarProdutoExterno(codigoBarras) {
+export async function consultarProdutoExterno(
+    codigoBarras
+) {
     return requisitarDados(
         `${API_URL}/consulta-externa/produtos/${encodeURIComponent(codigoBarras)}`,
         "Erro ao consultar produto na SI5."
@@ -48,7 +42,10 @@ export async function cadastrarProduto(dadosProduto) {
     );
 }
 
-export async function atualizarProduto(id, dadosProduto) {
+export async function atualizarProduto(
+    id,
+    dadosProduto
+) {
     return requisitarDados(
         `${API_URL}/produtos/${encodeURIComponent(id)}`,
         "Erro ao atualizar produto.",
