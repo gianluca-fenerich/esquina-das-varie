@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 import { buscarProdutoPorCodigoBarras } from "../services/produtosService";
+
 import { finalizarVenda } from "../services/vendasService";
+
 import { listarClientesAutorizados } from "../services/clientesService";
 
 import ProdutosVenda from "../components/ProdutosVenda";
@@ -13,20 +15,27 @@ const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
 
 function Caixa() {
     const [codigoBarras, setCodigoBarras] = useState("");
+
     const temporizadorLeitura = useRef(null);
 
     const [carrinho, setCarrinho] = useState([]);
 
     const [mensagemCaixa, setMensagemCaixa] = useState("");
+
     const [tipoMensagem, setTipoMensagem] = useState("erro");
 
     const [formaPagamento, setFormaPagamento] = useState("dinheiro");
 
+    const [prazoDias, setPrazoDias] = useState("15");
+
     const [isFinalizando, setIsFinalizando] = useState(false);
+
     const finalizacaoEmAndamento = useRef(false);
 
     const [clientesAutorizados, setClientesAutorizados] = useState([]);
+
     const [clienteId, setClienteId] = useState("");
+
     const [carregandoClientes, setCarregandoClientes] = useState(false);
 
     const totalCentavos = carrinho.reduce((total, produto) => {
@@ -301,17 +310,39 @@ function Caixa() {
             return;
         }
 
+        if (formaPagamento === "prazo") {
+            const dias = Number(prazoDias);
+
+            if (
+                !Number.isSafeInteger(dias) ||
+                dias < 1 ||
+                dias > 3650
+            ) {
+                exibirMensagemCaixa(
+                    "Informe um prazo entre 1 e 3650 dias."
+                );
+                return;
+            }
+        }
+
         finalizacaoEmAndamento.current = true;
+
         setIsFinalizando(true);
+
         setMensagemCaixa("");
 
         clearTimeout(temporizadorLeitura.current);
 
         const dadosVenda = {
             formaPagamento,
+
             ...(formaPagamento === "prazo"
-                ? { clienteId: Number(clienteId) }
+                ? {
+                      clienteId: Number(clienteId),
+                      prazoDias: Number(prazoDias)
+                  }
                 : {}),
+
             itens: carrinho.map((produto) => ({
                 produtoId: produto.id,
                 quantidade: produto.quantidade
@@ -322,6 +353,7 @@ function Caixa() {
             const venda = await finalizarVenda(dadosVenda);
 
             setCarrinho([]);
+
             setClienteId("");
 
             exibirMensagemCaixa(
@@ -338,7 +370,9 @@ function Caixa() {
             );
         } finally {
             finalizacaoEmAndamento.current = false;
+
             setIsFinalizando(false);
+
             setCodigoBarras("");
         }
     }
@@ -516,10 +550,39 @@ function Caixa() {
                                 ))}
                             </select>
 
-                            <p className="mt-2 text-xs text-slate-500">
-                                O pagamento deverá ser realizado em até
-                                15 dias após a venda.
-                            </p>
+                            <div className="mt-4">
+                                <label
+                                    htmlFor="prazoDias"
+                                    className="mb-2 block text-sm font-semibold"
+                                >
+                                    Prazo para pagamento
+                                </label>
+
+                                <div className="flex items-center gap-3">
+                                    <input
+                                        id="prazoDias"
+                                        type="number"
+                                        min="1"
+                                        max="3650"
+                                        step="1"
+                                        value={prazoDias}
+                                        onChange={(event) => {
+                                            setPrazoDias(event.target.value);
+                                            setMensagemCaixa("");
+                                        }}
+                                        disabled={isFinalizando}
+                                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                                    />
+
+                                    <span className="text-sm text-slate-500">
+                                        dias
+                                    </span>
+                                </div>
+
+                                <p className="mt-2 text-xs text-slate-500">
+                                    Informe em quantos dias o cliente deverá pagar.
+                                </p>
+                            </div>
                         </div>
                     )}
 

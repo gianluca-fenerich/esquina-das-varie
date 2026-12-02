@@ -6,7 +6,8 @@ export async function finalizarVenda(dados) {
         {
             p_itens: dados.itens,
             p_forma_pagamento: dados.formaPagamento,
-            p_cliente_id: dados.clienteId ?? null
+            p_cliente_id: dados.clienteId ?? null,
+            p_prazo_dias: dados.prazoDias ?? null
         }
     );
 
@@ -17,7 +18,10 @@ export async function finalizarVenda(dados) {
     return data;
 }
 
-export async function listarVendasPorData(dataInicio, dataFim) {
+export async function listarVendasPorData(
+    dataInicio,
+    dataFim
+) {
     const { data, error } = await supabase
         .from("vendas")
         .select(`
@@ -51,7 +55,8 @@ export async function listarVendasPorData(dataInicio, dataFim) {
             id: item.id,
             produtoId: item.produto_id,
             nome: item.nome_produto,
-            precoUnitarioCentavos: item.preco_unitario_centavos,
+            precoUnitarioCentavos:
+                item.preco_unitario_centavos,
             quantidade: item.quantidade,
             subtotalCentavos: item.subtotal_centavos
         }))

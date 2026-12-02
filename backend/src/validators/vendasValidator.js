@@ -34,7 +34,18 @@ export function validarDadosVenda(dados) {
         ) {
             return false;
         }
-    } else if (dados.clienteId !== undefined) {
+
+        if (
+            !Number.isSafeInteger(dados.prazoDias) ||
+            dados.prazoDias < 1 ||
+            dados.prazoDias > 3650
+        ) {
+            return false;
+        }
+    } else if (
+        dados.clienteId !== undefined ||
+        dados.prazoDias !== undefined
+    ) {
         return false;
     }
 
