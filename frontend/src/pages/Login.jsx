@@ -26,75 +26,106 @@ function Login() {
     }
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-            <section className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
-                <h1 className="mb-2 text-center text-2xl font-bold">
-                    Esquina das Variedades
-                </h1>
+        <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FEFCFA] px-4 py-12">
+            {/* Detalhes decorativos do fundo */}
+            <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-[#F5CC26]/10 blur-3xl" />
 
-                <p className="mb-6 text-center text-gray-600">
-                    Acesse o sistema
-                </p>
+            <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[#FB560B]/10 blur-3xl" />
 
-                <form
-                    onSubmit={handleLogin}
-                    className="flex flex-col gap-4"
-                >
-                    <div className="flex flex-col gap-1">
-                        <label htmlFor="email" className="font-medium">
-                            E-mail
-                        </label>
+            <section className="relative z-10 w-full max-w-md">
+                {/* Logo da loja */}
+                <div className="mb-[-1.5rem] flex justify-center">
+                    <img
+                        src="/src/assets/images/tiopatinhas.png"
+                        alt="Logo Esquina das Variedades"
+                        className="h-38 w-54 object-contain sm:h-50"
+                    />
+                </div>
 
-                        <input
-                            id="email"
-                            type="email"
-                            autoComplete="username"
-                            value={email}
-                            onChange={(event) =>
-                                setEmail(event.target.value)
-                            }
-                            required
-                            disabled={carregando}
-                            className="rounded border border-gray-300 p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
+                {/* Painel de login */}
+                <div className="rounded-[1rem] bg-[#EB1300] px-6 pb-8 pt-6 shadow-[0_20px_50px_rgba(120,30,15,0.16)] sm:px-10 sm:pb-5">
+                    <div className="mb-8 text-center">
+                        <h1 className="text-5xl font-black text-[#F5CC26]">
+                            LOGIN
+                        </h1>
 
-                    <div className="flex flex-col gap-1">
-                        <label htmlFor="senha" className="font-medium">
-                            Senha
-                        </label>
-
-                        <input
-                            id="senha"
-                            type="password"
-                            autoComplete="current-password"
-                            value={senha}
-                            onChange={(event) =>
-                                setSenha(event.target.value)
-                            }
-                            required
-                            disabled={carregando}
-                            className="rounded border border-gray-300 p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-
-                    {erro && (
-                        <p
-                            role="alert"
-                            className="rounded bg-red-100 p-3 text-sm text-red-700"
-                        >
-                            {erro}
+                        <p className="mt-2 text-sm font-medium text-white/85">
+                            Acesse o sistema de gestão da Esquina das Variedades.
                         </p>
-                    )}
+                    </div>
 
-                    <button
-                        type="submit"
-                        disabled={carregando}
-                        className="mt-2 rounded bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    <form
+                        onSubmit={handleLogin}
+                        className="flex flex-col gap-2"
                     >
-                        {carregando ? "Entrando..." : "Entrar"}
-                    </button>
-                </form>
+                        <div className="flex flex-col gap-2">
+                            <label
+                                htmlFor="email"
+                                className="text-xs font-bold uppercase tracking-wide text-white"
+                            >
+                                E-mail
+                            </label>
+
+                            <input
+                                id="email"
+                                type="email"
+                                autoComplete="username"
+                                value={email}
+                                onChange={(event) =>
+                                    setEmail(event.target.value)
+                                }
+                                required
+                                disabled={carregando}
+                                placeholder="operador@loja.com"
+                                className="w-full rounded-full border-2 border-transparent bg-[#FEFCFA] px-5 py-3 text-sm text-[#292524] outline-none transition placeholder:text-gray-400 focus:border-[#F5CC26] focus:ring-4 focus:ring-[#F5CC26]/20 disabled:opacity-60"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label
+                                htmlFor="senha"
+                                className="text-xs font-bold uppercase tracking-wide text-white"
+                            >
+                                Senha
+                            </label>
+
+                            <input
+                                id="senha"
+                                type="password"
+                                autoComplete="current-password"
+                                value={senha}
+                                onChange={(event) =>
+                                    setSenha(event.target.value)
+                                }
+                                required
+                                disabled={carregando}
+                                placeholder="Digite sua senha"
+                                className="w-full rounded-full border-2 border-transparent bg-[#FEFCFA] px-5 py-3 text-sm text-[#292524] outline-none transition placeholder:text-gray-400 focus:border-[#F5CC26] focus:ring-4 focus:ring-[#F5CC26]/20 disabled:opacity-60"
+                            />
+                        </div>
+
+                        <p className="text-center text-[11px] font-medium leading-relaxed text-black">
+                            Acesso exclusivo ao proprietário e operador autorizado.
+                        </p>
+
+                        {erro && (
+                            <div
+                                role="alert"
+                                className="rounded-xl border border-white/20 bg-black/10 px-4 py-3 text-center text-sm font-medium text-white"
+                            >
+                                {erro}
+                            </div>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={carregando}
+                            className="mt-1 rounded-full bg-[#F5CC26] px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide text-white shadow-md transition hover:bg-[#F9D94B] hover:shadow-lg active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {carregando ? "Entrando..." : "Entrar"}
+                        </button>
+                    </form>
+                </div>
             </section>
         </main>
     );

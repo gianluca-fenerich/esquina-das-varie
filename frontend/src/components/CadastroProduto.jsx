@@ -5,10 +5,11 @@ function CadastroProduto({
     codigoBarrasCadastro,
     setCodigoBarrasCadastro,
     consultarProdutoCadastro,
+    iniciarCadastroManual,
+    formularioCadastroAberto,
     carregandoCadastro,
     mensagemCadastro,
     tipoMensagemCadastro,
-    produtoExternoCadastro,
     dadosCadastro,
     atualizarCampoCadastro,
     salvarCadastroProduto
@@ -21,8 +22,8 @@ function CadastroProduto({
                 </h2>
 
                 <p className="mt-1 text-sm text-gray-500">
-                    Consulte o código no Supabase e, se ainda não estiver
-                    cadastrado, busque os dados na SI5.
+                    Consulte um produto pelo código de barras ou realize
+                    o cadastro manualmente.
                 </p>
             </div>
 
@@ -51,11 +52,28 @@ function CadastroProduto({
                 </button>
             </form>
 
+            <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-gray-200" />
+                <span className="text-xs font-medium uppercase text-gray-400">
+                    Ou
+                </span>
+                <div className="h-px flex-1 bg-gray-200" />
+            </div>
+
+            <button
+                type="button"
+                onClick={iniciarCadastroManual}
+                disabled={carregandoCadastro}
+                className="w-full rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            >
+                Cadastrar manualmente
+            </button>
+
             <Mensagem tipo={tipoMensagemCadastro}>
                 {mensagemCadastro}
             </Mensagem>
 
-            {produtoExternoCadastro && (
+            {formularioCadastroAberto && (
                 <form
                     onSubmit={salvarCadastroProduto}
                     className="space-y-5 rounded-xl border border-gray-200 p-5"
@@ -86,7 +104,7 @@ function CadastroProduto({
                         />
 
                         <CampoFormulario
-                            label="Código de barras"
+                            label="Código de barras (opcional)"
                             value={dadosCadastro.codigoBarras}
                             onChange={(event) =>
                                 atualizarCampoCadastro(
@@ -94,6 +112,7 @@ function CadastroProduto({
                                     event.target.value
                                 )
                             }
+                            placeholder="Não obrigatório"
                         />
 
                         <CampoFormulario

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-import { buscarProdutoPorCodigoBarras } from "../services/produtosService";
+import {
+    buscarProdutoPorCodigoBarras,
+    listarProdutos
+} from "../services/produtosService";
 
 import { finalizarVenda } from "../services/vendasService";
 
@@ -13,29 +16,36 @@ const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
     currency: "BRL"
 });
 
+function normalizarTexto(texto) {
+    return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
 function Caixa() {
     const [codigoBarras, setCodigoBarras] = useState("");
-
     const temporizadorLeitura = useRef(null);
+
+    const [produtosDisponiveis, setProdutosDisponiveis] = useState([]);
+    const [pesquisaProduto, setPesquisaProduto] = useState("");
+    const [carregandoProdutos, setCarregandoProdutos] = useState(true);
+    const [erroProdutos, setErroProdutos] = useState("");
 
     const [carrinho, setCarrinho] = useState([]);
 
     const [mensagemCaixa, setMensagemCaixa] = useState("");
-
     const [tipoMensagem, setTipoMensagem] = useState("erro");
 
     const [formaPagamento, setFormaPagamento] = useState("dinheiro");
-
     const [prazoDias, setPrazoDias] = useState("15");
 
     const [isFinalizando, setIsFinalizando] = useState(false);
-
     const finalizacaoEmAndamento = useRef(false);
 
     const [clientesAutorizados, setClientesAutorizados] = useState([]);
-
     const [clienteId, setClienteId] = useState("");
-
     const [carregandoClientes, setCarregandoClientes] = useState(false);
 
     const totalCentavos = carrinho.reduce((total, produto) => {
@@ -46,11 +56,75 @@ function Caixa() {
         return total + produto.quantidade;
     }, 0);
 
+    const produtosEncontrados = pesquisaProduto.trim()
+        ? produtosDisponiveis
+            .filter((produto) => {
+                const nome = normalizarTexto(produto.nome || "");
+                const marca = normalizarTexto(produto.marca || "");
+                const pesquisa = normalizarTexto(pesquisaProduto);
+
+                return nome.includes(pesquisa) || marca.includes(pesquisa);
+            })
+            .slice(0, 8)
+        : [];
+
     function exibirMensagemCaixa(mensagem, tipo = "erro") {
         setMensagemCaixa(mensagem);
         setTipoMensagem(tipo);
     }
 
+    // Carrega os produtos disponíveis para a pesquisa manual.
+    useEffect(() => {
+        let componenteAtivo = true;
+
+        async function carregarProdutos() {
+            setCarregandoProdutos(true);
+            setErroProdutos("");
+
+            try {
+                const resposta = await listarProdutos();
+
+                const produtos = Array.isArray(resposta)
+                    ? resposta
+                    : resposta?.produtos ??
+                      resposta?.dados ??
+                      [];
+
+                if (componenteAtivo) {
+                    setProdutosDisponiveis(produtos);
+                }
+            } catch (error) {
+                if (!componenteAtivo) {
+                    return;
+                }
+
+                console.error("Erro ao carregar produtos:", error);
+
+                setErroProdutos(
+                    error.message || "Erro ao carregar produtos."
+                );
+            } finally {
+                if (componenteAtivo) {
+                    setCarregandoProdutos(false);
+                }
+            }
+        }
+
+        carregarProdutos();
+
+        return () => {
+            componenteAtivo = false;
+        };
+    }, []);
+
+    // Limpa o temporizador do leitor quando o componente é desmontado.
+    useEffect(() => {
+        return () => {
+            clearTimeout(temporizadorLeitura.current);
+        };
+    }, []);
+
+    // Carrega os clientes autorizados quando a venda é a prazo.
     useEffect(() => {
         let componenteAtivo = true;
 
@@ -109,8 +183,16 @@ function Caixa() {
         };
     }, [formaPagamento]);
 
+    // Adiciona produtos ao carrinho, independentemente da forma de busca.
     function adicionarAoCarrinho(produto) {
         if (finalizacaoEmAndamento.current) {
+            return;
+        }
+
+        if (produto.precoVendaCentavos === null) {
+            exibirMensagemCaixa(
+                "Produto sem preço de venda cadastrado."
+            );
             return;
         }
 
@@ -132,7 +214,9 @@ function Caixa() {
             produtoExistente &&
             produtoExistente.quantidade >= estoqueDisponivel
         ) {
-            exibirMensagemCaixa("Quantidade máxima em estoque atingida.");
+            exibirMensagemCaixa(
+                "Quantidade máxima em estoque atingida."
+            );
             return;
         }
 
@@ -170,6 +254,12 @@ function Caixa() {
         });
     }
 
+    // Pesquisa manual pelo nome ou pela marca.
+    function selecionarProdutoPesquisa(produto) {
+        adicionarAoCarrinho(produto);
+        setPesquisaProduto("");
+    }
+
     function aumentarQuantidade(id) {
         if (finalizacaoEmAndamento.current) {
             return;
@@ -182,7 +272,9 @@ function Caixa() {
         }
 
         if (produto.quantidade >= produto.quantidadeEstoque) {
-            exibirMensagemCaixa("Quantidade máxima em estoque atingida.");
+            exibirMensagemCaixa(
+                "Quantidade máxima em estoque atingida."
+            );
             return;
         }
 
@@ -229,19 +321,13 @@ function Caixa() {
         );
     }
 
+    // Fluxo original de leitura por código de barras.
     async function processarLeitura(codigo) {
         try {
             const produto = await buscarProdutoPorCodigoBarras(codigo);
 
             if (!produto) {
                 exibirMensagemCaixa("Produto não encontrado.");
-                return;
-            }
-
-            if (produto.precoVendaCentavos === null) {
-                exibirMensagemCaixa(
-                    "Produto sem preço de venda cadastrado."
-                );
                 return;
             }
 
@@ -326,23 +412,19 @@ function Caixa() {
         }
 
         finalizacaoEmAndamento.current = true;
-
         setIsFinalizando(true);
-
         setMensagemCaixa("");
 
         clearTimeout(temporizadorLeitura.current);
 
         const dadosVenda = {
             formaPagamento,
-
             ...(formaPagamento === "prazo"
                 ? {
                       clienteId: Number(clienteId),
                       prazoDias: Number(prazoDias)
                   }
                 : {}),
-
             itens: carrinho.map((produto) => ({
                 produtoId: produto.id,
                 quantidade: produto.quantidade
@@ -353,8 +435,8 @@ function Caixa() {
             const venda = await finalizarVenda(dadosVenda);
 
             setCarrinho([]);
-
             setClienteId("");
+            setPesquisaProduto("");
 
             exibirMensagemCaixa(
                 `Venda #${venda.id} finalizada com sucesso. Total: ${
@@ -362,6 +444,24 @@ function Caixa() {
                 }.`,
                 "sucesso"
             );
+
+            // Atualiza os estoques exibidos na pesquisa.
+            try {
+                const resposta = await listarProdutos();
+
+                const produtos = Array.isArray(resposta)
+                    ? resposta
+                    : resposta?.produtos ??
+                      resposta?.dados ??
+                      [];
+
+                setProdutosDisponiveis(produtos);
+            } catch (error) {
+                console.error(
+                    "Erro ao atualizar produtos após a venda:",
+                    error
+                );
+            }
         } catch (error) {
             console.error("Erro ao finalizar venda:", error);
 
@@ -370,35 +470,17 @@ function Caixa() {
             );
         } finally {
             finalizacaoEmAndamento.current = false;
-
             setIsFinalizando(false);
-
             setCodigoBarras("");
         }
     }
 
     return (
         <main className="min-h-screen bg-slate-100 text-slate-900">
-            <header className="border-b border-slate-200 bg-white px-8 py-5">
-                <div className="mx-auto flex max-w-7xl items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Esquina das Variedades
-                        </h1>
-
-                        <p className="text-sm text-slate-500">
-                            Sistema de caixa
-                        </p>
-                    </div>
-
-                    <span className="rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
-                        Caixa aberto
-                    </span>
-                </div>
-            </header>
-
             <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 p-8 lg:grid-cols-3">
                 <section className="space-y-6 lg:col-span-2">
+
+                    {/* Leitura por código de barras */}
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                         <label
                             htmlFor="codigoBarras"
@@ -420,8 +502,92 @@ function Caixa() {
                         />
 
                         <p className="mt-2 text-sm text-slate-500">
-                            Utilize o leitor de código de barras para
-                            adicionar produtos.
+                            Utilize o leitor de código de barras para adicionar produtos.
+                        </p>
+                    </div>
+
+                    {/* Pesquisa manual de produtos */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <label
+                            htmlFor="pesquisaProduto"
+                            className="mb-3 block text-sm font-semibold"
+                        >
+                            Pesquisar produto pelo nome
+                        </label>
+
+                        <input
+                            id="pesquisaProduto"
+                            type="text"
+                            placeholder="Digite o nome ou a marca do produto..."
+                            value={pesquisaProduto}
+                            onChange={(event) => setPesquisaProduto(event.target.value)}
+                            disabled={isFinalizando || carregandoProdutos}
+                            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                        />
+
+                        {carregandoProdutos && (
+                            <p className="mt-3 text-sm text-slate-500">
+                                Carregando produtos...
+                            </p>
+                        )}
+
+                        {erroProdutos && (
+                            <p className="mt-3 text-sm text-red-600">
+                                {erroProdutos}
+                            </p>
+                        )}
+
+                        {!carregandoProdutos &&
+                            pesquisaProduto.trim() !== "" && (
+                                <div className="mt-3 space-y-2">
+                                    {produtosEncontrados.length > 0 ? (
+                                        produtosEncontrados.map((produto) => (
+                                            <button
+                                                key={produto.id}
+                                                type="button"
+                                                onClick={() => selecionarProdutoPesquisa(produto)}
+                                                disabled={isFinalizando}
+                                                className="flex w-full items-center justify-between gap-4 rounded-lg border border-slate-200 p-3 text-left transition hover:border-blue-400 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                                        {produto.nome}
+                                                    </p>
+
+                                                    <p className="mt-1 text-xs text-slate-500">
+                                                        {produto.marca || "Sem marca cadastrada"}
+                                                    </p>
+
+                                                    <p className="mt-1 text-xs text-slate-500">
+                                                        Estoque: {produto.quantidadeEstoque ?? 0}
+                                                    </p>
+                                                </div>
+
+                                                <div className="shrink-0 text-right">
+                                                    <p className="text-sm font-semibold text-slate-800">
+                                                        {produto.precoVendaCentavos !== null
+                                                            ? formatadorMoeda.format(
+                                                                  produto.precoVendaCentavos / 100
+                                                              )
+                                                            : "Sem preço"}
+                                                    </p>
+
+                                                    <p className="mt-1 text-xs font-medium text-blue-600">
+                                                        Adicionar
+                                                    </p>
+                                                </div>
+                                            </button>
+                                        ))
+                                    ) : (
+                                        <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+                                            Nenhum produto encontrado.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+
+                        <p className="mt-3 text-xs text-slate-500">
+                            Produtos sem código de barras também podem ser encontrados por aqui.
                         </p>
                     </div>
 
@@ -438,6 +604,7 @@ function Caixa() {
                         </p>
                     )}
 
+                    {/* Produtos da venda */}
                     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                         <div className="border-b border-slate-200 px-6 py-5">
                             <h2 className="text-lg font-semibold">
@@ -457,6 +624,7 @@ function Caixa() {
                     </div>
                 </section>
 
+                {/* Resumo da venda */}
                 <aside className="h-fit rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                     <h2 className="text-lg font-semibold">
                         Resumo da venda
@@ -471,9 +639,7 @@ function Caixa() {
                         <div className="flex justify-between text-sm text-slate-500">
                             <span>Subtotal</span>
                             <span>
-                                {formatadorMoeda.format(
-                                    totalCentavos / 100
-                                )}
+                                {formatadorMoeda.format(totalCentavos / 100)}
                             </span>
                         </div>
                     </div>

@@ -29,13 +29,16 @@ function useProdutos() {
     const [filtroCategoria, setFiltroCategoria] = useState("");
     const [mostrarTodos, setMostrarTodos] = useState(false);
 
+    // Cadastro
     const [codigoBarrasCadastro, setCodigoBarrasCadastro] = useState("");
     const [dadosCadastro, setDadosCadastro] = useState(FORMULARIO_VAZIO);
     const [produtoExternoCadastro, setProdutoExternoCadastro] = useState(null);
+    const [formularioCadastroAberto, setFormularioCadastroAberto] = useState(false);
     const [carregandoCadastro, setCarregandoCadastro] = useState(false);
     const [mensagemCadastro, setMensagemCadastro] = useState("");
     const [tipoMensagemCadastro, setTipoMensagemCadastro] = useState("erro");
 
+    // Edição
     const [codigoBarrasEdicao, setCodigoBarrasEdicao] = useState("");
     const [produtoEdicao, setProdutoEdicao] = useState(null);
     const [dadosEdicao, setDadosEdicao] = useState(FORMULARIO_VAZIO);
@@ -46,6 +49,7 @@ function useProdutos() {
     const [mensagemEdicao, setMensagemEdicao] = useState("");
     const [tipoMensagemEdicao, setTipoMensagemEdicao] = useState("erro");
 
+    // Exclusão
     const [produtoExclusao, setProdutoExclusao] = useState(null);
     const [confirmarExclusao, setConfirmarExclusao] = useState(false);
     const [carregandoExclusao, setCarregandoExclusao] = useState(false);
@@ -90,9 +94,9 @@ function useProdutos() {
                 }
             }
         }
-    
+
         buscarProdutosInicial();
-    
+
         return () => {
             ignorarResposta = true;
         };
@@ -132,7 +136,6 @@ function useProdutos() {
 
     function mudarSecao(secao) {
         setSecaoAtual(secao);
-
         setMensagemCadastro("");
         setMensagemEdicao("");
         setMensagemExclusao("");
@@ -152,10 +155,24 @@ function useProdutos() {
         }));
     }
 
+    function iniciarCadastroManual() {
+        setCodigoBarrasCadastro("");
+        setDadosCadastro({ ...FORMULARIO_VAZIO });
+        setProdutoExternoCadastro(null);
+        setFormularioCadastroAberto(true);
+
+        setMensagemCadastro(
+            "Preencha os dados do produto para realizar o cadastro manual."
+        );
+        setTipoMensagemCadastro("sucesso");
+    }
+
     async function consultarProdutoCadastro(event) {
         event.preventDefault();
 
         const codigo = codigoBarrasCadastro.trim();
+
+        setFormularioCadastroAberto(false);
 
         if (!/^\d{8,14}$/.test(codigo)) {
             setMensagemCadastro(
@@ -168,7 +185,7 @@ function useProdutos() {
         setCarregandoCadastro(true);
         setMensagemCadastro("");
         setProdutoExternoCadastro(null);
-        setDadosCadastro(FORMULARIO_VAZIO);
+        setDadosCadastro({ ...FORMULARIO_VAZIO });
 
         try {
             const respostaBanco =
@@ -196,7 +213,6 @@ function useProdutos() {
                     mensagemErro || "Erro ao consultar o Supabase."
                 );
                 setTipoMensagemCadastro("erro");
-                setCarregandoCadastro(false);
                 return;
             }
         }
@@ -206,6 +222,7 @@ function useProdutos() {
             const produtoExterno = obterProdutoDaResposta(respostaSI5);
 
             setProdutoExternoCadastro(produtoExterno);
+            setFormularioCadastroAberto(true);
 
             setDadosCadastro({
                 ...FORMULARIO_VAZIO,
@@ -246,7 +263,6 @@ function useProdutos() {
 
         try {
             const dadosAPI = prepararDadosParaAPI(dadosCadastro);
-
             const resposta = await cadastrarProduto(dadosAPI);
             const produtoCriado = obterProdutoDaResposta(resposta);
 
@@ -257,9 +273,10 @@ function useProdutos() {
                 )
             ]);
 
-            setDadosCadastro(FORMULARIO_VAZIO);
+            setDadosCadastro({ ...FORMULARIO_VAZIO });
             setCodigoBarrasCadastro("");
             setProdutoExternoCadastro(null);
+            setFormularioCadastroAberto(false);
 
             setMensagemCadastro("Produto cadastrado com sucesso.");
             setTipoMensagemCadastro("sucesso");
@@ -290,7 +307,7 @@ function useProdutos() {
         setMensagemEdicao("");
         setProdutoEdicao(null);
         setProdutoExternoEdicao(null);
-        setDadosEdicao(FORMULARIO_VAZIO);
+        setDadosEdicao({ ...FORMULARIO_VAZIO });
 
         try {
             const resposta = await buscarProdutoPorCodigoBarras(codigo);
@@ -412,6 +429,7 @@ function useProdutos() {
             };
 
             setProdutoEdicao(produtoAtualizado);
+
             setDadosEdicao(
                 prepararDadosParaFormulario(produtoAtualizado)
             );
@@ -497,7 +515,7 @@ function useProdutos() {
         codigoBarrasCadastro,
         setCodigoBarrasCadastro,
         dadosCadastro,
-        produtoExternoCadastro,
+        formularioCadastroAberto,
         carregandoCadastro,
         mensagemCadastro,
         tipoMensagemCadastro,
@@ -524,6 +542,7 @@ function useProdutos() {
         mudarSecao,
         atualizarCampoCadastro,
         atualizarCampoEdicao,
+        iniciarCadastroManual,
         consultarProdutoCadastro,
         salvarCadastroProduto,
         consultarProdutoEdicao,

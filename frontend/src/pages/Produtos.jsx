@@ -4,6 +4,7 @@ import {
 } from "../utils/produtosUtils";
 
 import useProdutos from "../hooks/useProdutos";
+
 import ListagemProdutos from "../components/ListagemProdutos";
 import CadastroProduto from "../components/CadastroProduto";
 import EdicaoProduto from "../components/EdicaoProduto";
@@ -29,7 +30,7 @@ function Produtos() {
         codigoBarrasCadastro,
         setCodigoBarrasCadastro,
         dadosCadastro,
-        produtoExternoCadastro,
+        formularioCadastroAberto,
         carregandoCadastro,
         mensagemCadastro,
         tipoMensagemCadastro,
@@ -56,6 +57,7 @@ function Produtos() {
         mudarSecao,
         atualizarCampoCadastro,
         atualizarCampoEdicao,
+        iniciarCadastroManual,
         consultarProdutoCadastro,
         salvarCadastroProduto,
         consultarProdutoEdicao,
@@ -72,6 +74,7 @@ function Produtos() {
                 <h1 className="text-2xl font-bold text-gray-900">
                     Produtos
                 </h1>
+
                 <p className="mt-1 text-sm text-gray-500">
                     Consulte, cadastre, edite e exclua produtos do catálogo.
                 </p>
@@ -113,39 +116,40 @@ function Produtos() {
             )}
 
             {secaoAtual === "cadastro" && (
-            <CadastroProduto
-                codigoBarrasCadastro={codigoBarrasCadastro}
-                setCodigoBarrasCadastro={setCodigoBarrasCadastro}
-                consultarProdutoCadastro={consultarProdutoCadastro}
-                carregandoCadastro={carregandoCadastro}
-                mensagemCadastro={mensagemCadastro}
-                tipoMensagemCadastro={tipoMensagemCadastro}
-                produtoExternoCadastro={produtoExternoCadastro}
-                dadosCadastro={dadosCadastro}
-                atualizarCampoCadastro={atualizarCampoCadastro}
-                salvarCadastroProduto={salvarCadastroProduto}
-            />
-        )}
+                <CadastroProduto
+                    codigoBarrasCadastro={codigoBarrasCadastro}
+                    setCodigoBarrasCadastro={setCodigoBarrasCadastro}
+                    consultarProdutoCadastro={consultarProdutoCadastro}
+                    iniciarCadastroManual={iniciarCadastroManual}
+                    formularioCadastroAberto={formularioCadastroAberto}
+                    carregandoCadastro={carregandoCadastro}
+                    mensagemCadastro={mensagemCadastro}
+                    tipoMensagemCadastro={tipoMensagemCadastro}
+                    dadosCadastro={dadosCadastro}
+                    atualizarCampoCadastro={atualizarCampoCadastro}
+                    salvarCadastroProduto={salvarCadastroProduto}
+                />
+            )}
 
             {secaoAtual === "edicao" && (
-            <EdicaoProduto
-                codigoBarrasEdicao={codigoBarrasEdicao}
-                setCodigoBarrasEdicao={setCodigoBarrasEdicao}
-                consultarProdutoEdicao={consultarProdutoEdicao}
-                carregandoEdicao={carregandoEdicao}
-                mensagemEdicao={mensagemEdicao}
-                tipoMensagemEdicao={tipoMensagemEdicao}
-                produtoEdicao={produtoEdicao}
-                dadosEdicao={dadosEdicao}
-                produtoExternoEdicao={produtoExternoEdicao}
-                consultandoSI5Edicao={consultandoSI5Edicao}
-                consultarDadosSI5Edicao={consultarDadosSI5Edicao}
-                aplicarDadosSI5NaEdicao={aplicarDadosSI5NaEdicao}
-                atualizarCampoEdicao={atualizarCampoEdicao}
-                salvarEdicaoProduto={salvarEdicaoProduto}
-                salvandoEdicao={salvandoEdicao}
-            />
-        )}
+                <EdicaoProduto
+                    codigoBarrasEdicao={codigoBarrasEdicao}
+                    setCodigoBarrasEdicao={setCodigoBarrasEdicao}
+                    consultarProdutoEdicao={consultarProdutoEdicao}
+                    carregandoEdicao={carregandoEdicao}
+                    mensagemEdicao={mensagemEdicao}
+                    tipoMensagemEdicao={tipoMensagemEdicao}
+                    produtoEdicao={produtoEdicao}
+                    dadosEdicao={dadosEdicao}
+                    produtoExternoEdicao={produtoExternoEdicao}
+                    consultandoSI5Edicao={consultandoSI5Edicao}
+                    consultarDadosSI5Edicao={consultarDadosSI5Edicao}
+                    aplicarDadosSI5NaEdicao={aplicarDadosSI5NaEdicao}
+                    atualizarCampoEdicao={atualizarCampoEdicao}
+                    salvarEdicaoProduto={salvarEdicaoProduto}
+                    salvandoEdicao={salvandoEdicao}
+                />
+            )}
 
             {secaoAtual === "exclusao" && (
                 <ExclusaoProduto

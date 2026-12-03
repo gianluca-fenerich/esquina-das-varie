@@ -44,14 +44,11 @@ export function validarDadosProduto(dados) {
     }
 
     if (
-        dados.codigoBarras !== undefined &&
-        dados.codigoBarras !== null &&
-        (
-            typeof dados.codigoBarras !== "string" ||
-            dados.codigoBarras.trim() === ""
-        )
+      dados.codigoBarras !== undefined &&
+      dados.codigoBarras !== null &&
+      typeof dados.codigoBarras !== "string"
     ) {
-        return false;
+      return false;
     }
 
     const camposTexto = [
