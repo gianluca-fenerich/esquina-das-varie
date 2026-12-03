@@ -5,11 +5,14 @@ function Mensagem({ tipo = "erro", children }) {
 
     const classes =
         tipo === "sucesso"
-            ? "border-green-200 bg-green-50 text-green-700"
-            : "border-red-200 bg-red-50 text-red-700";
+            ? "border-green-200 bg-green-50 text-green-800"
+            : "border-red-200 bg-red-50 text-red-800";
 
     return (
-        <div className={`rounded-lg border px-4 py-3 text-sm ${classes}`}>
+        <div
+            role="alert"
+            className={`rounded-xl border px-4 py-3 text-sm ${classes}`}
+        >
             {children}
         </div>
     );

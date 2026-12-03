@@ -273,7 +273,9 @@ function App() {
                             </h1>
                         </div>
 
-                            {renderizarPagina()}
+                            <div className="mt-6">
+                                {renderizarPagina()}
+                            </div>
 
                         </div>
                     </main>

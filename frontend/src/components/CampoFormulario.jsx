@@ -9,8 +9,8 @@ function CampoFormulario({
     step
 }) {
     return (
-        <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-gray-700">
+        <label className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-stone-700">
                 {label}
             </span>
 
@@ -22,7 +22,7 @@ function CampoFormulario({
                 placeholder={placeholder}
                 min={min}
                 step={step}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#EB1300] focus:ring-2 focus:ring-red-100"
             />
         </label>
     );

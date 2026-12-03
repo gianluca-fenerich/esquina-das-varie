@@ -69,28 +69,28 @@ function Produtos() {
     } = useProdutos();
 
     return (
-        <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-            <header>
-                <h1 className="text-2xl font-bold text-gray-900">
-                    Produtos
-                </h1>
-
-                <p className="mt-1 text-sm text-gray-500">
-                    Consulte, cadastre, edite e exclua produtos do catálogo.
-                </p>
-            </header>
-
-            <nav className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
+        <main className="mx-auto w-full max-w-7xl space-y-5 px-4 pb-6 sm:px-6">
+            <nav
+                className="flex flex-wrap gap-2 border-b border-stone-200 pb-3"
+                aria-label="Seções de produtos"
+            >
                 {SECOES.map((secao) => (
                     <button
                         key={secao.id}
                         type="button"
                         onClick={() => mudarSecao(secao.id)}
-                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                            secaoAtual === secao.id
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                        }`}
+                        aria-current={
+                            secaoAtual === secao.id ? "page" : undefined
+                        }
+                        className={`
+                            rounded-xl px-4 py-2.5 text-sm font-semibold
+                            transition-colors duration-150
+                            ${
+                                secaoAtual === secao.id
+                                    ? "bg-[#EB1300] text-white shadow-sm"
+                                    : "bg-white text-stone-600 hover:bg-stone-100"
+                            }
+                        `}
                     >
                         {secao.nome}
                     </button>

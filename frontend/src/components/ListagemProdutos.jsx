@@ -23,7 +23,7 @@ function ListagemProdutos({
                     value={pesquisa}
                     onChange={(event) => setPesquisa(event.target.value)}
                     placeholder="Pesquisar por nome, código ou marca..."
-                    className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#EB1300] focus:ring-2 focus:ring-red-100"
                 />
 
                 <select
@@ -31,7 +31,7 @@ function ListagemProdutos({
                     onChange={(event) =>
                         setFiltroCategoria(event.target.value)
                     }
-                    className="rounded-lg border border-gray-300 px-3 py-2.5 outline-none focus:border-blue-500"
+                    className="rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-700 outline-none transition focus:border-[#EB1300] focus:ring-2 focus:ring-red-100"
                 >
                     <option value="">Todas as categorias</option>
 
@@ -46,51 +46,51 @@ function ListagemProdutos({
                     type="button"
                     onClick={carregarProdutos}
                     disabled={carregandoLista}
-                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-50"
                 >
-                    Atualizar
+                    {carregandoLista ? "Atualizando..." : "Atualizar"}
                 </button>
             </div>
 
             <Mensagem>{erroLista}</Mensagem>
 
             {carregandoLista ? (
-                <p className="py-8 text-center text-sm text-gray-500">
+                <p className="py-10 text-center text-sm text-stone-500">
                     Carregando produtos...
                 </p>
             ) : produtosFiltrados.length === 0 ? (
-                <p className="rounded-lg border border-gray-200 py-8 text-center text-sm text-gray-500">
+                <p className="rounded-xl border border-stone-200 bg-white py-10 text-center text-sm text-stone-500">
                     Nenhum produto encontrado.
                 </p>
             ) : (
                 <>
-                    <div className="overflow-x-auto rounded-xl border border-gray-200">
+                    <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
                         <table className="w-full min-w-[760px] text-left text-sm">
-                            <thead className="bg-gray-50 text-gray-600">
+                            <thead className="bg-stone-100 text-stone-600">
                                 <tr>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Produto
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Código de barras
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Categoria
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Preço
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Estoque
                                     </th>
                                 </tr>
                             </thead>
 
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-stone-100">
                                 {produtosExibidos.map((produto) => (
                                     <tr
                                         key={produto.id}
-                                        className="hover:bg-gray-50"
+                                        className="transition-colors hover:bg-stone-50"
                                     >
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-3">
@@ -98,19 +98,19 @@ function ListagemProdutos({
                                                     <img
                                                         src={produto.imagemUrl}
                                                         alt={produto.nome}
-                                                        className="h-10 w-10 rounded-md border border-gray-200 object-contain"
+                                                        className="h-11 w-11 shrink-0 rounded-lg border border-stone-200 bg-white object-contain p-1"
                                                     />
                                                 ) : (
-                                                    <div className="h-10 w-10 rounded-md bg-gray-100" />
+                                                    <div className="h-11 w-11 shrink-0 rounded-lg bg-stone-100" />
                                                 )}
 
-                                                <div>
-                                                    <p className="font-medium text-gray-900">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-stone-800">
                                                         {produto.nome}
                                                     </p>
 
                                                     {produto.marca && (
-                                                        <p className="text-xs text-gray-500">
+                                                        <p className="mt-0.5 text-xs text-stone-500">
                                                             {produto.marca}
                                                         </p>
                                                     )}
@@ -118,21 +118,21 @@ function ListagemProdutos({
                                             </div>
                                         </td>
 
-                                        <td className="px-4 py-3 text-gray-600">
+                                        <td className="px-4 py-3 text-stone-600">
                                             {produto.codigoBarras || "—"}
                                         </td>
 
-                                        <td className="px-4 py-3 text-gray-600">
+                                        <td className="px-4 py-3 text-stone-600">
                                             {produto.categoria || "—"}
                                         </td>
 
-                                        <td className="px-4 py-3 font-medium text-gray-900">
+                                        <td className="px-4 py-3 font-semibold text-stone-800">
                                             {formatarMoeda(
                                                 produto.precoVendaCentavos
                                             )}
                                         </td>
 
-                                        <td className="px-4 py-3 text-gray-600">
+                                        <td className="px-4 py-3 text-stone-600">
                                             {produto.quantidadeEstoque ?? "—"}
                                         </td>
                                     </tr>
@@ -141,7 +141,7 @@ function ListagemProdutos({
                         </table>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-500">
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-500">
                         <span>
                             Exibindo {produtosExibidos.length} de{" "}
                             {produtosFiltrados.length} produtos
@@ -153,7 +153,7 @@ function ListagemProdutos({
                                 onClick={() =>
                                     setMostrarTodos((atual) => !atual)
                                 }
-                                className="font-medium text-blue-600 hover:text-blue-700"
+                                className="font-semibold text-[#EB1300] transition hover:text-[#B81000]"
                             >
                                 {mostrarTodos
                                     ? "Mostrar menos"

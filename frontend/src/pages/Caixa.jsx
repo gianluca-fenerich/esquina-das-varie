@@ -6,9 +6,7 @@ import {
 } from "../services/produtosService";
 
 import { finalizarVenda } from "../services/vendasService";
-
 import { listarClientesAutorizados } from "../services/clientesService";
-
 import ProdutosVenda from "../components/ProdutosVenda";
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -48,24 +46,30 @@ function Caixa() {
     const [clienteId, setClienteId] = useState("");
     const [carregandoClientes, setCarregandoClientes] = useState(false);
 
-    const totalCentavos = carrinho.reduce((total, produto) => {
-        return total + produto.precoVendaCentavos * produto.quantidade;
-    }, 0);
+    const totalCentavos = carrinho.reduce(
+        (total, produto) =>
+            total + produto.precoVendaCentavos * produto.quantidade,
+        0
+    );
 
-    const quantidadeTotal = carrinho.reduce((total, produto) => {
-        return total + produto.quantidade;
-    }, 0);
+    const quantidadeTotal = carrinho.reduce(
+        (total, produto) => total + produto.quantidade,
+        0
+    );
 
     const produtosEncontrados = pesquisaProduto.trim()
         ? produtosDisponiveis
-            .filter((produto) => {
-                const nome = normalizarTexto(produto.nome || "");
-                const marca = normalizarTexto(produto.marca || "");
-                const pesquisa = normalizarTexto(pesquisaProduto);
+              .filter((produto) => {
+                  const nome = normalizarTexto(produto.nome || "");
+                  const marca = normalizarTexto(produto.marca || "");
+                  const pesquisa = normalizarTexto(pesquisaProduto);
 
-                return nome.includes(pesquisa) || marca.includes(pesquisa);
-            })
-            .slice(0, 8)
+                  return (
+                      nome.includes(pesquisa) ||
+                      marca.includes(pesquisa)
+                  );
+              })
+              .slice(0, 8)
         : [];
 
     function exibirMensagemCaixa(mensagem, tipo = "erro") {
@@ -73,7 +77,6 @@ function Caixa() {
         setTipoMensagem(tipo);
     }
 
-    // Carrega os produtos disponíveis para a pesquisa manual.
     useEffect(() => {
         let componenteAtivo = true;
 
@@ -86,17 +89,13 @@ function Caixa() {
 
                 const produtos = Array.isArray(resposta)
                     ? resposta
-                    : resposta?.produtos ??
-                      resposta?.dados ??
-                      [];
+                    : resposta?.produtos ?? resposta?.dados ?? [];
 
                 if (componenteAtivo) {
                     setProdutosDisponiveis(produtos);
                 }
             } catch (error) {
-                if (!componenteAtivo) {
-                    return;
-                }
+                if (!componenteAtivo) return;
 
                 console.error("Erro ao carregar produtos:", error);
 
@@ -117,14 +116,12 @@ function Caixa() {
         };
     }, []);
 
-    // Limpa o temporizador do leitor quando o componente é desmontado.
     useEffect(() => {
         return () => {
             clearTimeout(temporizadorLeitura.current);
         };
     }, []);
 
-    // Carrega os clientes autorizados quando a venda é a prazo.
     useEffect(() => {
         let componenteAtivo = true;
 
@@ -146,9 +143,7 @@ function Caixa() {
             try {
                 const clientes = await listarClientesAutorizados();
 
-                if (!componenteAtivo) {
-                    return;
-                }
+                if (!componenteAtivo) return;
 
                 setClientesAutorizados(clientes);
 
@@ -160,14 +155,13 @@ function Caixa() {
                     setMensagemCaixa("");
                 }
             } catch (error) {
-                if (!componenteAtivo) {
-                    return;
-                }
+                if (!componenteAtivo) return;
 
                 console.error("Erro ao carregar clientes:", error);
 
                 exibirMensagemCaixa(
-                    error.message || "Erro ao consultar clientes autorizados."
+                    error.message ||
+                        "Erro ao consultar clientes autorizados."
                 );
             } finally {
                 if (componenteAtivo) {
@@ -183,11 +177,8 @@ function Caixa() {
         };
     }, [formaPagamento]);
 
-    // Adiciona produtos ao carrinho, independentemente da forma de busca.
     function adicionarAoCarrinho(produto) {
-        if (finalizacaoEmAndamento.current) {
-            return;
-        }
+        if (finalizacaoEmAndamento.current) return;
 
         if (produto.precoVendaCentavos === null) {
             exibirMensagemCaixa(
@@ -254,22 +245,17 @@ function Caixa() {
         });
     }
 
-    // Pesquisa manual pelo nome ou pela marca.
     function selecionarProdutoPesquisa(produto) {
         adicionarAoCarrinho(produto);
         setPesquisaProduto("");
     }
 
     function aumentarQuantidade(id) {
-        if (finalizacaoEmAndamento.current) {
-            return;
-        }
+        if (finalizacaoEmAndamento.current) return;
 
         const produto = carrinho.find((item) => item.id === id);
 
-        if (!produto) {
-            return;
-        }
+        if (!produto) return;
 
         if (produto.quantidade >= produto.quantidadeEstoque) {
             exibirMensagemCaixa(
@@ -293,9 +279,7 @@ function Caixa() {
     }
 
     function diminuirQuantidade(id) {
-        if (finalizacaoEmAndamento.current) {
-            return;
-        }
+        if (finalizacaoEmAndamento.current) return;
 
         setCarrinho((carrinhoAtual) =>
             carrinhoAtual
@@ -312,16 +296,13 @@ function Caixa() {
     }
 
     function removerProduto(id) {
-        if (finalizacaoEmAndamento.current) {
-            return;
-        }
+        if (finalizacaoEmAndamento.current) return;
 
         setCarrinho((carrinhoAtual) =>
             carrinhoAtual.filter((item) => item.id !== id)
         );
     }
 
-    // Fluxo original de leitura por código de barras.
     async function processarLeitura(codigo) {
         try {
             const produto = await buscarProdutoPorCodigoBarras(codigo);
@@ -344,9 +325,7 @@ function Caixa() {
     }
 
     function handleChangeCodigo(event) {
-        if (finalizacaoEmAndamento.current) {
-            return;
-        }
+        if (finalizacaoEmAndamento.current) return;
 
         const codigo = event.target.value;
 
@@ -354,9 +333,7 @@ function Caixa() {
 
         clearTimeout(temporizadorLeitura.current);
 
-        if (!codigo.trim()) {
-            return;
-        }
+        if (!codigo.trim()) return;
 
         temporizadorLeitura.current = setTimeout(() => {
             processarLeitura(codigo.trim());
@@ -364,9 +341,7 @@ function Caixa() {
     }
 
     function handleLeituraCodigo(event) {
-        if (event.key !== "Enter") {
-            return;
-        }
+        if (event.key !== "Enter") return;
 
         event.preventDefault();
 
@@ -374,9 +349,7 @@ function Caixa() {
 
         const codigo = codigoBarras.trim();
 
-        if (!codigo) {
-            return;
-        }
+        if (!codigo) return;
 
         processarLeitura(codigo);
     }
@@ -445,15 +418,12 @@ function Caixa() {
                 "sucesso"
             );
 
-            // Atualiza os estoques exibidos na pesquisa.
             try {
                 const resposta = await listarProdutos();
 
                 const produtos = Array.isArray(resposta)
                     ? resposta
-                    : resposta?.produtos ??
-                      resposta?.dados ??
-                      [];
+                    : resposta?.produtos ?? resposta?.dados ?? [];
 
                 setProdutosDisponiveis(produtos);
             } catch (error) {
@@ -475,189 +445,185 @@ function Caixa() {
         }
     }
 
+    const campoClasse =
+        "w-full rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#EB1300] focus:ring-2 focus:ring-red-100 disabled:bg-stone-100";
+
     return (
-        <main className="min-h-screen bg-slate-100 text-slate-900">
-            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 p-8 lg:grid-cols-3">
-                <section className="space-y-6 lg:col-span-2">
+        <main className="min-h-full bg-[#FEFCFA] px-4 py-4 text-[#292524] sm:px-6 lg:px-8">
+            <div className="mx-auto grid w-full max-w-[1500px] grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
 
-                    {/* Leitura por código de barras */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <label
-                            htmlFor="codigoBarras"
-                            className="mb-3 block text-sm font-semibold"
-                        >
-                            Código de barras
-                        </label>
+                <section className="min-w-0">
 
-                        <input
-                            id="codigoBarras"
-                            type="text"
-                            placeholder="Escaneie ou digite o código do produto..."
-                            value={codigoBarras}
-                            onChange={handleChangeCodigo}
-                            onKeyDown={handleLeituraCodigo}
-                            autoFocus
-                            disabled={isFinalizando}
-                            className="w-full rounded-lg border border-slate-300 px-4 py-4 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-                        />
+                    {/* Campos de busca */}
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
 
-                        <p className="mt-2 text-sm text-slate-500">
-                            Utilize o leitor de código de barras para adicionar produtos.
-                        </p>
-                    </div>
+                        <div>
+                            <label
+                                htmlFor="codigoBarras"
+                                className="mb-1.5 block text-sm font-semibold text-[#3B211B]"
+                            >
+                                Código de barras
+                            </label>
 
-                    {/* Pesquisa manual de produtos */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <label
-                            htmlFor="pesquisaProduto"
-                            className="mb-3 block text-sm font-semibold"
-                        >
-                            Pesquisar produto pelo nome
-                        </label>
+                            <input
+                                id="codigoBarras"
+                                type="text"
+                                placeholder="Escaneie ou digite o código..."
+                                value={codigoBarras}
+                                onChange={handleChangeCodigo}
+                                onKeyDown={handleLeituraCodigo}
+                                autoFocus
+                                disabled={isFinalizando}
+                                className={campoClasse}
+                            />
+                        </div>
 
-                        <input
-                            id="pesquisaProduto"
-                            type="text"
-                            placeholder="Digite o nome ou a marca do produto..."
-                            value={pesquisaProduto}
-                            onChange={(event) => setPesquisaProduto(event.target.value)}
-                            disabled={isFinalizando || carregandoProdutos}
-                            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-                        />
+                        <div className="relative">
+                            <label
+                                htmlFor="pesquisaProduto"
+                                className="mb-1.5 block text-sm font-semibold text-[#3B211B]"
+                            >
+                                Buscar produto
+                            </label>
 
-                        {carregandoProdutos && (
-                            <p className="mt-3 text-sm text-slate-500">
-                                Carregando produtos...
-                            </p>
-                        )}
+                            <input
+                                id="pesquisaProduto"
+                                type="text"
+                                placeholder="Nome ou marca..."
+                                value={pesquisaProduto}
+                                onChange={(event) =>
+                                    setPesquisaProduto(event.target.value)
+                                }
+                                disabled={isFinalizando || carregandoProdutos}
+                                className={campoClasse}
+                            />
 
-                        {erroProdutos && (
-                            <p className="mt-3 text-sm text-red-600">
-                                {erroProdutos}
-                            </p>
-                        )}
+                            {pesquisaProduto.trim() !== "" &&
+                                !carregandoProdutos && (
+                                    <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-stone-200 bg-white shadow-lg">
+                                        {produtosEncontrados.length > 0 ? (
+                                            produtosEncontrados.map((produto) => (
+                                                <button
+                                                    key={produto.id}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        selecionarProdutoPesquisa(produto)
+                                                    }
+                                                    disabled={isFinalizando}
+                                                    className="flex w-full items-center justify-between gap-3 border-b border-stone-100 px-3 py-2.5 text-left last:border-b-0 hover:bg-red-50 disabled:opacity-50"
+                                                >
+                                                    <span className="min-w-0">
+                                                        <span className="block truncate text-sm font-semibold text-[#3B211B]">
+                                                            {produto.nome}
+                                                        </span>
+                                                        <span className="mt-0.5 block truncate text-xs text-stone-500">
+                                                            {produto.marca || "Sem marca"}
+                                                            {" · "}
+                                                            Estoque: {produto.quantidadeEstoque ?? 0}
+                                                        </span>
+                                                    </span>
 
-                        {!carregandoProdutos &&
-                            pesquisaProduto.trim() !== "" && (
-                                <div className="mt-3 space-y-2">
-                                    {produtosEncontrados.length > 0 ? (
-                                        produtosEncontrados.map((produto) => (
-                                            <button
-                                                key={produto.id}
-                                                type="button"
-                                                onClick={() => selecionarProdutoPesquisa(produto)}
-                                                disabled={isFinalizando}
-                                                className="flex w-full items-center justify-between gap-4 rounded-lg border border-slate-200 p-3 text-left transition hover:border-blue-400 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
-                                            >
-                                                <div className="min-w-0">
-                                                    <p className="truncate text-sm font-semibold text-slate-800">
-                                                        {produto.nome}
-                                                    </p>
-
-                                                    <p className="mt-1 text-xs text-slate-500">
-                                                        {produto.marca || "Sem marca cadastrada"}
-                                                    </p>
-
-                                                    <p className="mt-1 text-xs text-slate-500">
-                                                        Estoque: {produto.quantidadeEstoque ?? 0}
-                                                    </p>
-                                                </div>
-
-                                                <div className="shrink-0 text-right">
-                                                    <p className="text-sm font-semibold text-slate-800">
+                                                    <span className="shrink-0 text-sm font-bold text-[#EB1300]">
                                                         {produto.precoVendaCentavos !== null
                                                             ? formatadorMoeda.format(
                                                                   produto.precoVendaCentavos / 100
                                                               )
                                                             : "Sem preço"}
-                                                    </p>
-
-                                                    <p className="mt-1 text-xs font-medium text-blue-600">
-                                                        Adicionar
-                                                    </p>
-                                                </div>
-                                            </button>
-                                        ))
-                                    ) : (
-                                        <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
-                                            Nenhum produto encontrado.
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                        <p className="mt-3 text-xs text-slate-500">
-                            Produtos sem código de barras também podem ser encontrados por aqui.
-                        </p>
+                                                    </span>
+                                                </button>
+                                            ))
+                                        ) : (
+                                            <p className="px-3 py-3 text-sm text-stone-500">
+                                                Nenhum produto encontrado.
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                        </div>
                     </div>
 
+                    {carregandoProdutos && (
+                        <p className="mt-2 text-xs text-stone-500">
+                            Carregando produtos...
+                        </p>
+                    )}
+
+                    {erroProdutos && (
+                        <p className="mt-2 text-sm text-red-700">
+                            {erroProdutos}
+                        </p>
+                    )}
+
+                    {/* Mensagem da operação */}
                     {mensagemCaixa && (
                         <p
                             role="alert"
-                            className={`rounded-lg border px-4 py-3 text-sm ${
+                            className={`mt-3 rounded-lg border px-3 py-2 text-sm ${
                                 tipoMensagem === "sucesso"
-                                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                                    : "border-amber-200 bg-amber-50 text-amber-800"
+                                    ? "border-green-200 bg-green-50 text-green-800"
+                                    : "border-red-200 bg-red-50 text-red-800"
                             }`}
                         >
                             {mensagemCaixa}
                         </p>
                     )}
 
-                    {/* Produtos da venda */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                        <div className="border-b border-slate-200 px-6 py-5">
-                            <h2 className="text-lg font-semibold">
-                                Produtos da venda
+                    {/* Carrinho */}
+                    <div className="mt-6">
+                        <div className="mb-3 flex items-center justify-between border-b border-stone-200 pb-3">
+                            <h2 className="font-bold text-[#3B211B]">
+                                Itens da venda
                             </h2>
+
+                            <span className="text-sm text-stone-500">
+                                {quantidadeTotal} {quantidadeTotal === 1 ? "item" : "itens"}
+                            </span>
                         </div>
 
-                        <div className="min-h-72 p-6">
-                            <ProdutosVenda
-                                carrinho={carrinho}
-                                aumentarQuantidade={aumentarQuantidade}
-                                diminuirQuantidade={diminuirQuantidade}
-                                removerProduto={removerProduto}
-                                formatadorMoeda={formatadorMoeda}
-                            />
-                        </div>
+                        <ProdutosVenda
+                            carrinho={carrinho}
+                            aumentarQuantidade={aumentarQuantidade}
+                            diminuirQuantidade={diminuirQuantidade}
+                            removerProduto={removerProduto}
+                            formatadorMoeda={formatadorMoeda}
+                        />
                     </div>
                 </section>
 
-                {/* Resumo da venda */}
-                <aside className="h-fit rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h2 className="text-lg font-semibold">
-                        Resumo da venda
-                    </h2>
-
-                    <div className="my-6 space-y-3 border-y border-slate-200 py-5">
-                        <div className="flex justify-between text-sm text-slate-500">
-                            <span>Quantidade de itens</span>
-                            <span>{quantidadeTotal}</span>
-                        </div>
-
-                        <div className="flex justify-between text-sm text-slate-500">
-                            <span>Subtotal</span>
-                            <span>
-                                {formatadorMoeda.format(totalCentavos / 100)}
-                            </span>
-                        </div>
-                    </div>
-
+                {/* Finalização */}
+                <aside className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm xl:sticky xl:top-4">
                     <div className="flex items-center justify-between">
-                        <span className="font-semibold">Total</span>
+                        <span className="text-sm font-semibold text-stone-600">
+                            Total da venda
+                        </span>
 
-                        <span className="text-2xl font-bold text-slate-900">
+                        <span className="text-2xl font-extrabold text-[#EB1300]">
                             {formatadorMoeda.format(totalCentavos / 100)}
                         </span>
                     </div>
 
-                    <div className="mt-6">
+                    <div className="mt-3 border-t border-stone-200 pt-3">
+                        <div className="mb-3 flex justify-between text-sm text-stone-500">
+                            <span>Produtos diferentes</span>
+                            <span className="font-semibold text-stone-800">
+                                {carrinho.length}
+                            </span>
+                        </div>
+
+                        <div className="flex justify-between text-sm text-stone-500">
+                            <span>Quantidade total</span>
+                            <span className="font-semibold text-stone-800">
+                                {quantidadeTotal}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="mt-4">
                         <label
                             htmlFor="formaPagamento"
-                            className="mb-2 block text-sm font-semibold"
+                            className="mb-1.5 block text-sm font-semibold text-stone-700"
                         >
-                            Forma de pagamento
+                            Pagamento
                         </label>
 
                         <select
@@ -668,7 +634,7 @@ function Caixa() {
                                 setMensagemCaixa("");
                             }}
                             disabled={isFinalizando}
-                            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                            className={campoClasse}
                         >
                             <option value="dinheiro">Dinheiro</option>
                             <option value="pix">Pix</option>
@@ -678,53 +644,55 @@ function Caixa() {
                     </div>
 
                     {formaPagamento === "prazo" && (
-                        <div className="mt-4">
-                            <label
-                                htmlFor="clientePrazo"
-                                className="mb-2 block text-sm font-semibold"
-                            >
-                                Cliente autorizado
-                            </label>
+                        <div className="mt-3 space-y-3 border-t border-stone-200 pt-3">
+                            <div>
+                                <label
+                                    htmlFor="clientePrazo"
+                                    className="mb-1.5 block text-sm font-semibold text-stone-700"
+                                >
+                                    Cliente
+                                </label>
 
-                            <select
-                                id="clientePrazo"
-                                value={clienteId}
-                                onChange={(event) => {
-                                    setClienteId(event.target.value);
-                                    setMensagemCaixa("");
-                                }}
-                                disabled={
-                                    isFinalizando ||
-                                    carregandoClientes ||
-                                    clientesAutorizados.length === 0
-                                }
-                                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-                            >
-                                <option value="">
-                                    {carregandoClientes
-                                        ? "Carregando clientes..."
-                                        : "Selecione um cliente"}
-                                </option>
-
-                                {clientesAutorizados.map((cliente) => (
-                                    <option
-                                        key={cliente.id}
-                                        value={cliente.id}
-                                    >
-                                        {cliente.nome}
+                                <select
+                                    id="clientePrazo"
+                                    value={clienteId}
+                                    onChange={(event) => {
+                                        setClienteId(event.target.value);
+                                        setMensagemCaixa("");
+                                    }}
+                                    disabled={
+                                        isFinalizando ||
+                                        carregandoClientes ||
+                                        clientesAutorizados.length === 0
+                                    }
+                                    className={campoClasse}
+                                >
+                                    <option value="">
+                                        {carregandoClientes
+                                            ? "Carregando clientes..."
+                                            : "Selecione um cliente"}
                                     </option>
-                                ))}
-                            </select>
 
-                            <div className="mt-4">
+                                    {clientesAutorizados.map((cliente) => (
+                                        <option
+                                            key={cliente.id}
+                                            value={cliente.id}
+                                        >
+                                            {cliente.nome}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
                                 <label
                                     htmlFor="prazoDias"
-                                    className="mb-2 block text-sm font-semibold"
+                                    className="mb-1.5 block text-sm font-semibold text-stone-700"
                                 >
                                     Prazo para pagamento
                                 </label>
 
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2">
                                     <input
                                         id="prazoDias"
                                         type="number"
@@ -737,17 +705,13 @@ function Caixa() {
                                             setMensagemCaixa("");
                                         }}
                                         disabled={isFinalizando}
-                                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                                        className={campoClasse}
                                     />
 
-                                    <span className="text-sm text-slate-500">
+                                    <span className="text-sm text-stone-500">
                                         dias
                                     </span>
                                 </div>
-
-                                <p className="mt-2 text-xs text-slate-500">
-                                    Informe em quantos dias o cliente deverá pagar.
-                                </p>
                             </div>
                         </div>
                     )}
@@ -762,18 +726,18 @@ function Caixa() {
                                 (carregandoClientes ||
                                     clientesAutorizados.length === 0))
                         }
-                        className={`mt-6 w-full rounded-lg px-4 py-3 font-semibold text-white transition ${
+                        className={`mt-5 w-full rounded-lg px-4 py-3 text-sm font-bold text-white transition ${
                             carrinho.length === 0 ||
                             isFinalizando ||
                             (formaPagamento === "prazo" &&
                                 (carregandoClientes ||
                                     clientesAutorizados.length === 0))
-                                ? "cursor-not-allowed bg-slate-300"
-                                : "bg-emerald-600 hover:bg-emerald-700"
+                                ? "cursor-not-allowed bg-stone-300"
+                                : "bg-[#EB1300] hover:bg-[#c91000]"
                         }`}
                     >
                         {isFinalizando
-                            ? "Finalizando venda..."
+                            ? "Finalizando..."
                             : "Finalizar venda"}
                     </button>
                 </aside>
