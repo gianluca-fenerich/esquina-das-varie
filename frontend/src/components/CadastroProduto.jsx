@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import CampoFormulario from "./CampoFormulario";
 import Mensagem from "./Mensagem";
 
@@ -12,8 +14,50 @@ function CadastroProduto({
     tipoMensagemCadastro,
     dadosCadastro,
     atualizarCampoCadastro,
-    salvarCadastroProduto
+    salvarCadastroProduto,
+    imagemCadastroArquivo,
+    setImagemCadastroArquivo
 }) {
+    const [imagemPreview, setImagemPreview] = useState("");
+
+    useEffect(() => {
+        if (!imagemCadastroArquivo) {
+            setImagemPreview("");
+            return;
+        }
+
+        const url = URL.createObjectURL(imagemCadastroArquivo);
+        setImagemPreview(url);
+
+        return () => URL.revokeObjectURL(url);
+    }, [imagemCadastroArquivo]);
+
+    function selecionarImagem(event) {
+        const arquivo = event.target.files?.[0];
+
+        if (!arquivo) return;
+
+        const tiposPermitidos = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!tiposPermitidos.includes(arquivo.type)) {
+            alert("Formato inválido. Selecione JPG, PNG ou WebP.");
+            event.target.value = "";
+            return;
+        }
+
+        if (arquivo.size > 5 * 1024 * 1024) {
+            alert("A imagem deve ter no máximo 5 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        setImagemCadastroArquivo(arquivo);
+    }
+
     return (
         <section className="max-w-3xl space-y-5">
             <div>
@@ -82,23 +126,66 @@ function CadastroProduto({
                         Dados do produto
                     </h3>
 
-                    {dadosCadastro.imagemUrl && (
-                        <img
-                            src={dadosCadastro.imagemUrl}
-                            alt={dadosCadastro.nome}
-                            className="h-32 w-32 rounded-lg border border-gray-200 object-contain"
-                        />
-                    )}
+                    <div className="space-y-3">
+                        <span className="block text-sm font-medium text-gray-700">
+                            Imagem do produto
+                        </span>
+
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                            {(imagemPreview || dadosCadastro.imagemUrl) && (
+                                <img
+                                    src={imagemPreview || dadosCadastro.imagemUrl}
+                                    alt={dadosCadastro.nome || "Pré-visualização do produto"}
+                                    className="h-32 w-32 rounded-lg border border-gray-200 bg-white object-contain"
+                                />
+                            )}
+
+                            <div className="space-y-2">
+                                <label className="inline-flex cursor-pointer items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                                    Escolher imagem
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={selecionarImagem}
+                                        className="hidden"
+                                    />
+                                </label>
+
+                                <p className="text-xs text-gray-500">
+                                    JPG, PNG ou WebP. Tamanho máximo: 5 MB.
+                                </p>
+
+                                {imagemCadastroArquivo && (
+                                    <div className="flex items-center gap-2">
+                                        <span className="max-w-48 truncate text-xs text-gray-600">
+                                            {imagemCadastroArquivo.name}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setImagemCadastroArquivo(null)}
+                                            className="text-xs font-medium text-red-600 hover:text-red-700"
+                                        >
+                                            Remover
+                                        </button>
+                                    </div>
+                                )}
+
+                                {!imagemCadastroArquivo && dadosCadastro.imagemUrl && (
+                                    <p className="text-xs text-gray-500">
+                                        Imagem encontrada na consulta externa.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <CampoFormulario
                             label="Nome"
                             value={dadosCadastro.nome}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "nome",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("nome", event.target.value)
                             }
                             required
                         />
@@ -107,10 +194,7 @@ function CadastroProduto({
                             label="Código de barras (opcional)"
                             value={dadosCadastro.codigoBarras}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "codigoBarras",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("codigoBarras", event.target.value)
                             }
                             placeholder="Não obrigatório"
                         />
@@ -119,10 +203,7 @@ function CadastroProduto({
                             label="Marca"
                             value={dadosCadastro.marca}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "marca",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("marca", event.target.value)
                             }
                         />
 
@@ -130,21 +211,7 @@ function CadastroProduto({
                             label="Categoria"
                             value={dadosCadastro.categoria}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "categoria",
-                                    event.target.value
-                                )
-                            }
-                        />
-
-                        <CampoFormulario
-                            label="URL da imagem"
-                            value={dadosCadastro.imagemUrl}
-                            onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "imagemUrl",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("categoria", event.target.value)
                             }
                         />
 
@@ -155,10 +222,7 @@ function CadastroProduto({
                             step="0.01"
                             value={dadosCadastro.precoCusto}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "precoCusto",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("precoCusto", event.target.value)
                             }
                             required
                         />
@@ -170,10 +234,7 @@ function CadastroProduto({
                             step="0.01"
                             value={dadosCadastro.precoVenda}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "precoVenda",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("precoVenda", event.target.value)
                             }
                             required
                         />
@@ -185,10 +246,7 @@ function CadastroProduto({
                             step="1"
                             value={dadosCadastro.quantidadeEstoque}
                             onChange={(event) =>
-                                atualizarCampoCadastro(
-                                    "quantidadeEstoque",
-                                    event.target.value
-                                )
+                                atualizarCampoCadastro("quantidadeEstoque", event.target.value)
                             }
                             required
                         />

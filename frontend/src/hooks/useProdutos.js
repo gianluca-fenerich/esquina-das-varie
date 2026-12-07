@@ -32,6 +32,8 @@ function useProdutos() {
     // Cadastro
     const [codigoBarrasCadastro, setCodigoBarrasCadastro] = useState("");
     const [dadosCadastro, setDadosCadastro] = useState(FORMULARIO_VAZIO);
+    const [imagemCadastroArquivo, setImagemCadastroArquivo] = useState(null);
+
     const [produtoExternoCadastro, setProdutoExternoCadastro] = useState(null);
     const [formularioCadastroAberto, setFormularioCadastroAberto] = useState(false);
     const [carregandoCadastro, setCarregandoCadastro] = useState(false);
@@ -42,6 +44,9 @@ function useProdutos() {
     const [codigoBarrasEdicao, setCodigoBarrasEdicao] = useState("");
     const [produtoEdicao, setProdutoEdicao] = useState(null);
     const [dadosEdicao, setDadosEdicao] = useState(FORMULARIO_VAZIO);
+    const [imagemEdicaoArquivo, setImagemEdicaoArquivo] = useState(null);
+    const [removerImagemEdicao, setRemoverImagemEdicao] = useState(false);
+
     const [produtoExternoEdicao, setProdutoExternoEdicao] = useState(null);
     const [carregandoEdicao, setCarregandoEdicao] = useState(false);
     const [consultandoSI5Edicao, setConsultandoSI5Edicao] = useState(false);
@@ -155,9 +160,27 @@ function useProdutos() {
         }));
     }
 
+    function atualizarImagemCadastro(arquivo) {
+        setImagemCadastroArquivo(arquivo);
+    }
+
+    function atualizarImagemEdicao(arquivo) {
+        setImagemEdicaoArquivo(arquivo);
+
+        if (arquivo) {
+            setRemoverImagemEdicao(false);
+        }
+    }
+
+    function solicitarRemocaoImagemEdicao() {
+        setImagemEdicaoArquivo(null);
+        setRemoverImagemEdicao(true);
+    }
+
     function iniciarCadastroManual() {
         setCodigoBarrasCadastro("");
         setDadosCadastro({ ...FORMULARIO_VAZIO });
+        setImagemCadastroArquivo(null);
         setProdutoExternoCadastro(null);
         setFormularioCadastroAberto(true);
 
@@ -173,6 +196,7 @@ function useProdutos() {
         const codigo = codigoBarrasCadastro.trim();
 
         setFormularioCadastroAberto(false);
+        setImagemCadastroArquivo(null);
 
         if (!/^\d{8,14}$/.test(codigo)) {
             setMensagemCadastro(
@@ -263,7 +287,12 @@ function useProdutos() {
 
         try {
             const dadosAPI = prepararDadosParaAPI(dadosCadastro);
-            const resposta = await cadastrarProduto(dadosAPI);
+
+            const resposta = await cadastrarProduto(
+                dadosAPI,
+                imagemCadastroArquivo
+            );
+
             const produtoCriado = obterProdutoDaResposta(resposta);
 
             setProdutos((atual) => [
@@ -274,6 +303,7 @@ function useProdutos() {
             ]);
 
             setDadosCadastro({ ...FORMULARIO_VAZIO });
+            setImagemCadastroArquivo(null);
             setCodigoBarrasCadastro("");
             setProdutoExternoCadastro(null);
             setFormularioCadastroAberto(false);
@@ -308,6 +338,8 @@ function useProdutos() {
         setProdutoEdicao(null);
         setProdutoExternoEdicao(null);
         setDadosEdicao({ ...FORMULARIO_VAZIO });
+        setImagemEdicaoArquivo(null);
+        setRemoverImagemEdicao(false);
 
         try {
             const resposta = await buscarProdutoPorCodigoBarras(codigo);
@@ -348,9 +380,7 @@ function useProdutos() {
         try {
             const codigoOriginal = String(produtoEdicao.codigoBarras);
 
-            const resposta =
-                await consultarProdutoExterno(codigoOriginal);
-
+            const resposta = await consultarProdutoExterno(codigoOriginal);
             const produtoExterno = obterProdutoDaResposta(resposta);
 
             setProdutoExternoEdicao({
@@ -419,7 +449,9 @@ function useProdutos() {
 
             const resposta = await atualizarProduto(
                 produtoEdicao.id,
-                dadosAPI
+                dadosAPI,
+                imagemEdicaoArquivo,
+                removerImagemEdicao
             );
 
             const produtoAtualizado = {
@@ -433,6 +465,9 @@ function useProdutos() {
             setDadosEdicao(
                 prepararDadosParaFormulario(produtoAtualizado)
             );
+
+            setImagemEdicaoArquivo(null);
+            setRemoverImagemEdicao(false);
 
             setProdutos((atual) =>
                 atual.map((produto) =>
@@ -501,7 +536,6 @@ function useProdutos() {
         produtos,
         carregandoLista,
         erroLista,
-
         pesquisa,
         setPesquisa,
         filtroCategoria,
@@ -512,18 +546,26 @@ function useProdutos() {
         produtosFiltrados,
         produtosExibidos,
 
+        // Cadastro
         codigoBarrasCadastro,
         setCodigoBarrasCadastro,
         dadosCadastro,
+        imagemCadastroArquivo,
+        atualizarImagemCadastro,
         formularioCadastroAberto,
         carregandoCadastro,
         mensagemCadastro,
         tipoMensagemCadastro,
 
+        // Edição
         codigoBarrasEdicao,
         setCodigoBarrasEdicao,
         produtoEdicao,
         dadosEdicao,
+        imagemEdicaoArquivo,
+        atualizarImagemEdicao,
+        removerImagemEdicao,
+        solicitarRemocaoImagemEdicao,
         produtoExternoEdicao,
         carregandoEdicao,
         consultandoSI5Edicao,
@@ -531,6 +573,7 @@ function useProdutos() {
         mensagemEdicao,
         tipoMensagemEdicao,
 
+        // Exclusão
         produtoExclusao,
         confirmarExclusao,
         setConfirmarExclusao,
@@ -538,6 +581,7 @@ function useProdutos() {
         mensagemExclusao,
         tipoMensagemExclusao,
 
+        // Funções
         carregarProdutos,
         mudarSecao,
         atualizarCampoCadastro,

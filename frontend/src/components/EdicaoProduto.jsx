@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import CampoFormulario from "./CampoFormulario";
 import Mensagem from "./Mensagem";
 
@@ -16,8 +18,56 @@ function EdicaoProduto({
     aplicarDadosSI5NaEdicao,
     atualizarCampoEdicao,
     salvarEdicaoProduto,
-    salvandoEdicao
+    salvandoEdicao,
+    imagemEdicaoArquivo,
+    atualizarImagemEdicao,
+    removerImagemEdicao,
+    solicitarRemocaoImagemEdicao
 }) {
+    const [imagemPreview, setImagemPreview] = useState("");
+
+    useEffect(() => {
+        if (!imagemEdicaoArquivo) {
+            setImagemPreview("");
+            return;
+        }
+
+        const url = URL.createObjectURL(imagemEdicaoArquivo);
+        setImagemPreview(url);
+
+        return () => URL.revokeObjectURL(url);
+    }, [imagemEdicaoArquivo]);
+
+    function selecionarImagem(event) {
+        const arquivo = event.target.files?.[0];
+
+        if (!arquivo) return;
+
+        const tiposPermitidos = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!tiposPermitidos.includes(arquivo.type)) {
+            alert("Formato inválido. Selecione JPG, PNG ou WebP.");
+            event.target.value = "";
+            return;
+        }
+
+        if (arquivo.size > 5 * 1024 * 1024) {
+            alert("A imagem deve ter no máximo 5 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        atualizarImagemEdicao(arquivo);
+    }
+
+    function removerImagemSelecionada() {
+        atualizarImagemEdicao(null);
+    }
+
     return (
         <section className="max-w-3xl space-y-5">
             <div>
@@ -63,14 +113,22 @@ function EdicaoProduto({
             {produtoEdicao && (
                 <div className="space-y-5 rounded-xl border border-gray-200 p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                        {dadosEdicao.imagemUrl ? (
+                        {imagemPreview ? (
+                            <img
+                                src={imagemPreview}
+                                alt={dadosEdicao.nome}
+                                className="h-28 w-28 rounded-lg border border-gray-200 bg-white object-contain"
+                            />
+                        ) : dadosEdicao.imagemUrl && !removerImagemEdicao ? (
                             <img
                                 src={dadosEdicao.imagemUrl}
                                 alt={dadosEdicao.nome}
-                                className="h-28 w-28 rounded-lg border border-gray-200 object-contain"
+                                className="h-28 w-28 rounded-lg border border-gray-200 bg-white object-contain"
                             />
                         ) : (
-                            <div className="h-28 w-28 rounded-lg bg-gray-100" />
+                            <div className="flex h-28 w-28 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">
+                                Sem imagem
+                            </div>
                         )}
 
                         <div className="flex-1">
@@ -153,11 +211,12 @@ function EdicaoProduto({
 
                                 <div>
                                     <dt className="text-blue-700">
-                                        URL da imagem
+                                        Imagem
                                     </dt>
                                     <dd className="break-all font-medium text-blue-950">
-                                        {produtoExternoEdicao.imagemUrl ||
-                                            "Não informada"}
+                                        {produtoExternoEdicao.imagemUrl
+                                            ? "Imagem disponível"
+                                            : "Não informada"}
                                     </dd>
                                 </div>
                             </dl>
@@ -179,6 +238,62 @@ function EdicaoProduto({
                         <h3 className="font-semibold text-gray-900">
                             Formulário de edição
                         </h3>
+
+                        <div className="space-y-3">
+                            <span className="block text-sm font-medium text-gray-700">
+                                Imagem do produto
+                            </span>
+
+                            <div className="flex flex-col gap-3">
+                                <label className="inline-flex w-fit cursor-pointer items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                                    Escolher nova imagem
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={selecionarImagem}
+                                        className="hidden"
+                                    />
+                                </label>
+
+                                <p className="text-xs text-gray-500">
+                                    JPG, PNG ou WebP. Tamanho máximo: 5 MB.
+                                </p>
+
+                                {imagemEdicaoArquivo && (
+                                    <div className="flex items-center gap-2">
+                                        <span className="max-w-48 truncate text-xs text-gray-600">
+                                            {imagemEdicaoArquivo.name}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onClick={removerImagemSelecionada}
+                                            className="text-xs font-medium text-red-600 hover:text-red-700"
+                                        >
+                                            Desfazer seleção
+                                        </button>
+                                    </div>
+                                )}
+
+                                {!imagemEdicaoArquivo &&
+                                    dadosEdicao.imagemUrl &&
+                                    !removerImagemEdicao && (
+                                        <button
+                                            type="button"
+                                            onClick={solicitarRemocaoImagemEdicao}
+                                            className="w-fit text-sm font-medium text-red-600 hover:text-red-700"
+                                        >
+                                            Remover imagem atual
+                                        </button>
+                                    )}
+
+                                {removerImagemEdicao && (
+                                    <p className="text-sm text-red-600">
+                                        A imagem atual será removida ao salvar as alterações.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <CampoFormulario
@@ -221,17 +336,6 @@ function EdicaoProduto({
                                 onChange={(event) =>
                                     atualizarCampoEdicao(
                                         "categoria",
-                                        event.target.value
-                                    )
-                                }
-                            />
-
-                            <CampoFormulario
-                                label="URL da imagem"
-                                value={dadosEdicao.imagemUrl}
-                                onChange={(event) =>
-                                    atualizarCampoEdicao(
-                                        "imagemUrl",
                                         event.target.value
                                     )
                                 }

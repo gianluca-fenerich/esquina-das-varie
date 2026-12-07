@@ -34,6 +34,8 @@ function Produtos() {
         carregandoCadastro,
         mensagemCadastro,
         tipoMensagemCadastro,
+        imagemCadastroArquivo,
+        atualizarImagemCadastro,
 
         codigoBarrasEdicao,
         setCodigoBarrasEdicao,
@@ -45,6 +47,10 @@ function Produtos() {
         salvandoEdicao,
         mensagemEdicao,
         tipoMensagemEdicao,
+        imagemEdicaoArquivo,
+        atualizarImagemEdicao,
+        removerImagemEdicao,
+        solicitarRemocaoImagemEdicao,
 
         produtoExclusao,
         confirmarExclusao,
@@ -128,6 +134,8 @@ function Produtos() {
                     dadosCadastro={dadosCadastro}
                     atualizarCampoCadastro={atualizarCampoCadastro}
                     salvarCadastroProduto={salvarCadastroProduto}
+                    imagemCadastroArquivo={imagemCadastroArquivo}
+                    setImagemCadastroArquivo={atualizarImagemCadastro}
                 />
             )}
 
@@ -148,6 +156,10 @@ function Produtos() {
                     atualizarCampoEdicao={atualizarCampoEdicao}
                     salvarEdicaoProduto={salvarEdicaoProduto}
                     salvandoEdicao={salvandoEdicao}
+                    imagemEdicaoArquivo={imagemEdicaoArquivo}
+                    atualizarImagemEdicao={atualizarImagemEdicao}
+                    removerImagemEdicao={removerImagemEdicao}
+                    solicitarRemocaoImagemEdicao={solicitarRemocaoImagemEdicao}
                 />
             )}
 
