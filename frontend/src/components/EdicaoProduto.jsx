@@ -4,9 +4,11 @@ import CampoFormulario from "./CampoFormulario";
 import Mensagem from "./Mensagem";
 
 function EdicaoProduto({
+    produtos,
     codigoBarrasEdicao,
     setCodigoBarrasEdicao,
     consultarProdutoEdicao,
+    selecionarProdutoEdicao,
     carregandoEdicao,
     mensagemEdicao,
     tipoMensagemEdicao,
@@ -25,6 +27,7 @@ function EdicaoProduto({
     solicitarRemocaoImagemEdicao
 }) {
     const [imagemPreview, setImagemPreview] = useState("");
+    const [pesquisaNome, setPesquisaNome] = useState("");
 
     useEffect(() => {
         if (!imagemEdicaoArquivo) {
@@ -37,6 +40,20 @@ function EdicaoProduto({
 
         return () => URL.revokeObjectURL(url);
     }, [imagemEdicaoArquivo]);
+
+    const normalizarTexto = (texto) => {
+        return String(texto ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    };
+
+    const termoPesquisa = normalizarTexto(pesquisaNome);
+
+    const produtosEncontrados = produtos.filter((produto) =>
+        normalizarTexto(produto.nome).includes(termoPesquisa)
+    );
 
     function selecionarImagem(event) {
         const arquivo = event.target.files?.[0];
@@ -76,11 +93,12 @@ function EdicaoProduto({
                 </h2>
 
                 <p className="mt-1 text-sm text-gray-500">
-                    Consulte um produto cadastrado pelo código de barras.
+                    Localize um produto pelo código de barras ou pelo nome.
                     Depois, você poderá complementar os dados pela SI5.
                 </p>
             </div>
 
+            {/* Pesquisa por código de barras */}
             <form
                 onSubmit={consultarProdutoEdicao}
                 className="flex flex-col gap-3 sm:flex-row"
@@ -105,6 +123,70 @@ function EdicaoProduto({
                         : "Consultar produto"}
                 </button>
             </form>
+
+            {/* Pesquisa por nome */}
+            <div className="space-y-2">
+                <label
+                    htmlFor="pesquisaProdutoEdicao"
+                    className="block text-sm font-medium text-gray-700"
+                >
+                    Ou pesquise pelo nome do produto
+                </label>
+
+                <input
+                    id="pesquisaProdutoEdicao"
+                    type="text"
+                    value={pesquisaNome}
+                    onChange={(event) =>
+                        setPesquisaNome(event.target.value)
+                    }
+                    placeholder="Digite o nome do produto..."
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 outline-none focus:border-blue-500"
+                />
+
+                {pesquisaNome.trim() && (
+                    <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white">
+                        {produtosEncontrados.length > 0 ? (
+                            produtosEncontrados.slice(0, 10).map((produto) => (
+                                <button
+                                    key={produto.id}
+                                    type="button"
+                                    onClick={() => {
+                                        selecionarProdutoEdicao(produto);
+                                        setPesquisaNome("");
+                                    }}
+                                    className="flex w-full flex-col border-b border-gray-100 px-3 py-3 text-left transition last:border-b-0 hover:bg-gray-50"
+                                >
+                                    <span className="text-sm font-semibold text-gray-800">
+                                        {produto.nome}
+                                    </span>
+
+                                    <span className="mt-1 text-xs text-gray-500">
+                                        {produto.codigoBarras
+                                            ? `Código: ${produto.codigoBarras}`
+                                            : "Sem código de barras"}
+
+                                        {produto.marca
+                                            ? ` • ${produto.marca}`
+                                            : ""}
+                                    </span>
+                                </button>
+                            ))
+                        ) : (
+                            <p className="px-3 py-4 text-sm text-gray-500">
+                                Nenhum produto encontrado.
+                            </p>
+                        )}
+
+                        {produtosEncontrados.length > 10 && (
+                            <p className="border-t border-gray-100 px-3 py-2 text-xs text-gray-500">
+                                Exibindo os primeiros 10 resultados.
+                                Refine sua pesquisa.
+                            </p>
+                        )}
+                    </div>
+                )}
+            </div>
 
             <Mensagem tipo={tipoMensagemEdicao}>
                 {mensagemEdicao}
@@ -137,7 +219,7 @@ function EdicaoProduto({
                             </h3>
 
                             <p className="mt-1 text-sm text-gray-500">
-                                Código: {produtoEdicao.codigoBarras}
+                                Código: {produtoEdicao.codigoBarras || "Não informado"}
                             </p>
 
                             <button
@@ -247,6 +329,7 @@ function EdicaoProduto({
                             <div className="flex flex-col gap-3">
                                 <label className="inline-flex w-fit cursor-pointer items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                                     Escolher nova imagem
+
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"

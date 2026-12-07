@@ -67,6 +67,7 @@ function Produtos() {
         consultarProdutoCadastro,
         salvarCadastroProduto,
         consultarProdutoEdicao,
+        selecionarProdutoEdicao,
         consultarDadosSI5Edicao,
         aplicarDadosSI5NaEdicao,
         salvarEdicaoProduto,
@@ -141,9 +142,11 @@ function Produtos() {
 
             {secaoAtual === "edicao" && (
                 <EdicaoProduto
+                    produtos={produtos}
                     codigoBarrasEdicao={codigoBarrasEdicao}
                     setCodigoBarrasEdicao={setCodigoBarrasEdicao}
                     consultarProdutoEdicao={consultarProdutoEdicao}
+                    selecionarProdutoEdicao={selecionarProdutoEdicao}
                     carregandoEdicao={carregandoEdicao}
                     mensagemEdicao={mensagemEdicao}
                     tipoMensagemEdicao={tipoMensagemEdicao}

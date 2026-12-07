@@ -364,6 +364,24 @@ function useProdutos() {
         }
     }
 
+    // Carrega no formulário o produto selecionado pela pesquisa por nome.
+    function selecionarProdutoEdicao(produto) {
+        if (!produto?.id) {
+            return;
+        }
+
+        setCodigoBarrasEdicao(produto.codigoBarras ?? "");
+        setProdutoEdicao(produto);
+        setDadosEdicao(prepararDadosParaFormulario(produto));
+
+        setProdutoExternoEdicao(null);
+        setImagemEdicaoArquivo(null);
+        setRemoverImagemEdicao(false);
+
+        setMensagemEdicao("Produto carregado para edição.");
+        setTipoMensagemEdicao("sucesso");
+    }
+
     async function consultarDadosSI5Edicao() {
         if (!produtoEdicao?.codigoBarras) {
             setMensagemEdicao(
@@ -590,6 +608,7 @@ function useProdutos() {
         consultarProdutoCadastro,
         salvarCadastroProduto,
         consultarProdutoEdicao,
+        selecionarProdutoEdicao,
         consultarDadosSI5Edicao,
         aplicarDadosSI5NaEdicao,
         salvarEdicaoProduto,
