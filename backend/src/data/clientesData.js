@@ -8,6 +8,7 @@ function mapearCliente(cliente) {
     return {
         id: cliente.id,
         nome: cliente.nome,
+        cpf: cliente.cpf,
         ativo: cliente.ativo,
         compraPrazoAutorizada: cliente.compra_prazo_autorizada,
         criadoEm: cliente.criado_em
@@ -28,12 +29,15 @@ export async function listarClientes() {
 }
 
 export async function cadastrarCliente(dados) {
+    const cpf = dados.cpf.replace(/\D/g, "");
+
     const { data, error } = await supabase
         .from("clientes")
         .insert({
             nome: dados.nome.trim(),
+            cpf,
             ativo: true,
-            compra_prazo_autorizada: false
+            compra_prazo_autorizada: true
         })
         .select("*")
         .single();

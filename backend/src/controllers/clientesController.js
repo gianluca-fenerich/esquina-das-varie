@@ -29,7 +29,7 @@ export async function cadastrarCliente(req, res) {
 
     if (!validarDadosCliente(dados)) {
         return res.status(400).json({
-            mensagem: "Os dados do cliente são inválidos."
+            mensagem: "Nome ou CPF inválido. Verifique os dados informados."
         });
     }
 
@@ -38,6 +38,12 @@ export async function cadastrarCliente(req, res) {
 
         return res.status(201).json(cliente);
     } catch (error) {
+        if (error.code === "23505") {
+            return res.status(409).json({
+                mensagem: "Este CPF já está cadastrado no sistema."
+            });
+        }
+
         console.error("Erro ao cadastrar cliente:", error);
 
         return res.status(500).json({

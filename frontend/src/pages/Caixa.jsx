@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-
 import {
     buscarProdutoPorCodigoBarras,
     listarProdutos
 } from "../services/produtosService";
 
 import { finalizarVenda } from "../services/vendasService";
-import { listarClientesAutorizados } from "../services/clientesService";
-import ProdutosVenda from "../components/ProdutosVenda";
+import {
+    listarClientesAutorizados,
+    cadastrarCliente
+} from "../services/clientesService";
 
+import ProdutosVenda from "../components/ProdutosVenda";
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL"
@@ -23,47 +25,53 @@ function normalizarTexto(texto) {
 }
 
 function Caixa() {
-    const [codigoBarras, setCodigoBarras] = useState("");
-    const temporizadorLeitura = useRef(null);
+const [codigoBarras, setCodigoBarras] = useState("");
+const temporizadorLeitura = useRef(null);
+const [produtosDisponiveis, setProdutosDisponiveis] = useState([]);
+const [pesquisaProduto, setPesquisaProduto] = useState("");
+const [carregandoProdutos, setCarregandoProdutos] = useState(true);
 
-    const [produtosDisponiveis, setProdutosDisponiveis] = useState([]);
-    const [pesquisaProduto, setPesquisaProduto] = useState("");
-    const [carregandoProdutos, setCarregandoProdutos] = useState(true);
-    const [erroProdutos, setErroProdutos] = useState("");
+const [erroProdutos, setErroProdutos] = useState("");
+const [carrinho, setCarrinho] = useState([]);
+const [mensagemCaixa, setMensagemCaixa] = useState("");
 
-    const [carrinho, setCarrinho] = useState([]);
+const [tipoMensagem, setTipoMensagem] = useState("erro");
+const [formaPagamento, setFormaPagamento] = useState("dinheiro");
 
-    const [mensagemCaixa, setMensagemCaixa] = useState("");
-    const [tipoMensagem, setTipoMensagem] = useState("erro");
+const [prazoDias, setPrazoDias] = useState("15");
+const [isFinalizando, setIsFinalizando] = useState(false);
+const finalizacaoEmAndamento = useRef(false);
+const [clientesAutorizados, setClientesAutorizados] = useState([]);
 
-    const [formaPagamento, setFormaPagamento] = useState("dinheiro");
-    const [prazoDias, setPrazoDias] = useState("15");
+const [clienteId, setClienteId] = useState("");
+const [carregandoClientes, setCarregandoClientes] = useState(false);
 
-    const [isFinalizando, setIsFinalizando] = useState(false);
-    const finalizacaoEmAndamento = useRef(false);
+const [mostrarCadastroCliente, setMostrarCadastroCliente] = useState(false);
 
-    const [clientesAutorizados, setClientesAutorizados] = useState([]);
-    const [clienteId, setClienteId] = useState("");
-    const [carregandoClientes, setCarregandoClientes] = useState(false);
+const [dadosNovoCliente, setDadosNovoCliente] = useState({
+        nome: "",
+        cpf: ""
+    });
 
-    const totalCentavos = carrinho.reduce(
+const [carregandoCadastroCliente, setCarregandoCadastroCliente] = useState(false);
+
+const totalCentavos = carrinho.reduce(
         (total, produto) =>
             total + produto.precoVendaCentavos * produto.quantidade,
         0
     );
 
-    const quantidadeTotal = carrinho.reduce(
+const quantidadeTotal = carrinho.reduce(
         (total, produto) => total + produto.quantidade,
         0
     );
 
-    const produtosEncontrados = pesquisaProduto.trim()
+const produtosEncontrados = pesquisaProduto.trim()
         ? produtosDisponiveis
               .filter((produto) => {
-                  const nome = normalizarTexto(produto.nome || "");
-                  const marca = normalizarTexto(produto.marca || "");
-                  const pesquisa = normalizarTexto(pesquisaProduto);
-
+const nome = normalizarTexto(produto.nome || "");
+const marca = normalizarTexto(produto.marca || "");
+const pesquisa = normalizarTexto(pesquisaProduto);
                   return (
                       nome.includes(pesquisa) ||
                       marca.includes(pesquisa)
@@ -72,48 +80,84 @@ function Caixa() {
               .slice(0, 8)
         : [];
 
-    function exibirMensagemCaixa(mensagem, tipo = "erro") {
+function exibirMensagemCaixa(mensagem, tipo = "erro") {
         setMensagemCaixa(mensagem);
         setTipoMensagem(tipo);
     }
 
-    useEffect(() => {
-        let componenteAtivo = true;
+    async function handleCadastrarCliente(event) {
+        event.preventDefault();
 
-        async function carregarProdutos() {
-            setCarregandoProdutos(true);
-            setErroProdutos("");
+        if (carregandoCadastroCliente) return;
 
-            try {
-                const resposta = await listarProdutos();
+        const nome = dadosNovoCliente.nome.trim();
+        const cpf = dadosNovoCliente.cpf.replace(/\D/g, "");
 
-                const produtos = Array.isArray(resposta)
-                    ? resposta
-                    : resposta?.produtos ?? resposta?.dados ?? [];
-
-                if (componenteAtivo) {
-                    setProdutosDisponiveis(produtos);
-                }
-            } catch (error) {
-                if (!componenteAtivo) return;
-
-                console.error("Erro ao carregar produtos:", error);
-
-                setErroProdutos(
-                    error.message || "Erro ao carregar produtos."
-                );
-            } finally {
-                if (componenteAtivo) {
-                    setCarregandoProdutos(false);
-                }
-            }
+        if (!nome || !cpf) {
+            exibirMensagemCaixa("Preencha o nome e o CPF do cliente.");
+            return;
         }
 
-        carregarProdutos();
+        setCarregandoCadastroCliente(true);
+        setMensagemCaixa("");
 
-        return () => {
-            componenteAtivo = false;
-        };
+        try {
+            const resposta = await cadastrarCliente({ nome, cpf });
+            const cliente = resposta?.cliente ?? resposta?.dados ?? resposta;
+
+            if (!cliente?.id) {
+                throw new Error("A API não retornou os dados do cliente cadastrado.");
+            }
+
+            setClientesAutorizados(clientesAtuais => [
+                ...clientesAtuais.filter(item => item.id !== cliente.id),
+                cliente
+            ]);
+            setClienteId(String(cliente.id));
+            setDadosNovoCliente({ nome: "", cpf: "" });
+            setMostrarCadastroCliente(false);
+
+            exibirMensagemCaixa(
+                "Cliente cadastrado e selecionado para a venda.",
+                "sucesso"
+            );
+        } catch (error) {
+            console.error("Erro ao cadastrar cliente:", error);
+            exibirMensagemCaixa(error.message || "Erro ao cadastrar cliente.");
+        } finally {
+            setCarregandoCadastroCliente(false);
+        }
+    }
+
+    useEffect(() => {
+        let componenteAtivo = true;
+                async function carregarProdutos() {
+                    setCarregandoProdutos(true);
+                    setErroProdutos("");
+                    try {
+                        const resposta = await listarProdutos();
+                        const produtos = Array.isArray(resposta)
+                            ? resposta
+                            : resposta?.produtos ?? resposta?.dados ?? [];
+                        if (componenteAtivo) {
+                            setProdutosDisponiveis(produtos);
+                        }
+                    } catch (error) {
+                        if (!componenteAtivo) return;
+                        console.error("Erro ao carregar produtos:", error);
+                        setErroProdutos(
+                            error.message || "Erro ao carregar produtos."
+                        );
+                    } finally {
+                        if (componenteAtivo) {
+                            setCarregandoProdutos(false);
+                        }
+                    }
+                }
+                carregarProdutos();
+                return () => {
+                    componenteAtivo = false;
+                };
     }, []);
 
     useEffect(() => {
@@ -124,71 +168,54 @@ function Caixa() {
 
     useEffect(() => {
         let componenteAtivo = true;
-
-        if (formaPagamento !== "prazo") {
-            setClienteId("");
-            setClientesAutorizados([]);
-            setCarregandoClientes(false);
-
-            return () => {
-                componenteAtivo = false;
-            };
-        }
-
-        async function carregarClientes() {
-            setCarregandoClientes(true);
-            setClienteId("");
-            setClientesAutorizados([]);
-
-            try {
-                const clientes = await listarClientesAutorizados();
-
-                if (!componenteAtivo) return;
-
-                setClientesAutorizados(clientes);
-
-                if (clientes.length === 0) {
-                    exibirMensagemCaixa(
-                        "Não existem clientes ativos autorizados para compra a prazo."
-                    );
-                } else {
-                    setMensagemCaixa("");
-                }
-            } catch (error) {
-                if (!componenteAtivo) return;
-
-                console.error("Erro ao carregar clientes:", error);
-
-                exibirMensagemCaixa(
-                    error.message ||
-                        "Erro ao consultar clientes autorizados."
-                );
-            } finally {
-                if (componenteAtivo) {
-                    setCarregandoClientes(false);
-                }
+            if (formaPagamento !== "prazo") {
+                setClienteId("");
+                setClientesAutorizados([]);
+                setCarregandoClientes(false);
+                setMostrarCadastroCliente(false);
+                setDadosNovoCliente({ nome: "", cpf: "" });
+                return () => {
+                    componenteAtivo = false;
+                };
             }
-        }
-
-        carregarClientes();
-
-        return () => {
-            componenteAtivo = false;
-        };
+                
+            async function carregarClientes() {
+                setCarregandoClientes(true);
+                setClienteId("");
+                setClientesAutorizados([]);
+                try {
+                    const clientes = await listarClientesAutorizados();
+                        if (!componenteAtivo) return;
+                        setClientesAutorizados(clientes);
+                        setMensagemCaixa("");
+                    } catch (error) {
+                        if (!componenteAtivo) return;
+                        console.error("Erro ao carregar clientes:", error);
+                        exibirMensagemCaixa(
+                            error.message ||
+                                "Erro ao consultar clientes autorizados."
+                        );
+                    } finally {
+                        if (componenteAtivo) {
+                            setCarregandoClientes(false);
+                        }
+                    }
+                }
+                carregarClientes();
+                return () => {
+                    componenteAtivo = false;
+                };
     }, [formaPagamento]);
 
-    function adicionarAoCarrinho(produto) {
+function adicionarAoCarrinho(produto) {
         if (finalizacaoEmAndamento.current) return;
-
         if (produto.precoVendaCentavos === null) {
             exibirMensagemCaixa(
                 "Produto sem preço de venda cadastrado."
             );
             return;
         }
-
-        const estoqueDisponivel = produto.quantidadeEstoque;
-
+const estoqueDisponivel = produto.quantidadeEstoque;
         if (
             !Number.isSafeInteger(estoqueDisponivel) ||
             estoqueDisponivel <= 0
@@ -196,11 +223,9 @@ function Caixa() {
             exibirMensagemCaixa("Produto sem estoque disponível.");
             return;
         }
-
-        const produtoExistente = carrinho.find(
+const produtoExistente = carrinho.find(
             (item) => item.id === produto.id
         );
-
         if (
             produtoExistente &&
             produtoExistente.quantidade >= estoqueDisponivel
@@ -210,14 +235,11 @@ function Caixa() {
             );
             return;
         }
-
         setMensagemCaixa("");
-
         setCarrinho((carrinhoAtual) => {
-            const itemExistente = carrinhoAtual.find(
+const itemExistente = carrinhoAtual.find(
                 (item) => item.id === produto.id
             );
-
             if (itemExistente) {
                 return carrinhoAtual.map((item) =>
                     item.id === produto.id
@@ -228,7 +250,6 @@ function Caixa() {
                         : item
                 );
             }
-
             return [
                 ...carrinhoAtual,
                 {
@@ -244,28 +265,21 @@ function Caixa() {
             ];
         });
     }
-
-    function selecionarProdutoPesquisa(produto) {
+function selecionarProdutoPesquisa(produto) {
         adicionarAoCarrinho(produto);
         setPesquisaProduto("");
     }
-
-    function aumentarQuantidade(id) {
+function aumentarQuantidade(id) {
         if (finalizacaoEmAndamento.current) return;
-
-        const produto = carrinho.find((item) => item.id === id);
-
+const produto = carrinho.find((item) => item.id === id);
         if (!produto) return;
-
         if (produto.quantidade >= produto.quantidadeEstoque) {
             exibirMensagemCaixa(
                 "Quantidade máxima em estoque atingida."
             );
             return;
         }
-
         setMensagemCaixa("");
-
         setCarrinho((carrinhoAtual) =>
             carrinhoAtual.map((item) =>
                 item.id === id
@@ -277,10 +291,8 @@ function Caixa() {
             )
         );
     }
-
-    function diminuirQuantidade(id) {
+function diminuirQuantidade(id) {
         if (finalizacaoEmAndamento.current) return;
-
         setCarrinho((carrinhoAtual) =>
             carrinhoAtual
                 .map((item) =>
@@ -294,28 +306,22 @@ function Caixa() {
                 .filter((item) => item.quantidade > 0)
         );
     }
-
-    function removerProduto(id) {
+function removerProduto(id) {
         if (finalizacaoEmAndamento.current) return;
-
         setCarrinho((carrinhoAtual) =>
             carrinhoAtual.filter((item) => item.id !== id)
         );
     }
-
     async function processarLeitura(codigo) {
         try {
-            const produto = await buscarProdutoPorCodigoBarras(codigo);
-
+const produto = await buscarProdutoPorCodigoBarras(codigo);
             if (!produto) {
                 exibirMensagemCaixa("Produto não encontrado.");
                 return;
             }
-
             adicionarAoCarrinho(produto);
         } catch (error) {
             console.error("Erro ao consultar produto:", error);
-
             exibirMensagemCaixa(
                 error.message || "Erro ao consultar produto."
             );
@@ -324,36 +330,24 @@ function Caixa() {
         }
     }
 
-    function handleChangeCodigo(event) {
+function handleChangeCodigo(event) {
         if (finalizacaoEmAndamento.current) return;
-
-        const codigo = event.target.value;
-
+const codigo = event.target.value;
         setCodigoBarras(codigo);
-
         clearTimeout(temporizadorLeitura.current);
-
         if (!codigo.trim()) return;
-
         temporizadorLeitura.current = setTimeout(() => {
             processarLeitura(codigo.trim());
         }, 100);
     }
-
-    function handleLeituraCodigo(event) {
+function handleLeituraCodigo(event) {
         if (event.key !== "Enter") return;
-
         event.preventDefault();
-
         clearTimeout(temporizadorLeitura.current);
-
-        const codigo = codigoBarras.trim();
-
+const codigo = codigoBarras.trim();
         if (!codigo) return;
-
         processarLeitura(codigo);
     }
-
     async function handleFinalizarVenda() {
         if (
             finalizacaoEmAndamento.current ||
@@ -361,17 +355,14 @@ function Caixa() {
         ) {
             return;
         }
-
         if (formaPagamento === "prazo" && !clienteId) {
             exibirMensagemCaixa(
                 "Selecione um cliente autorizado para finalizar a venda a prazo."
             );
             return;
         }
-
         if (formaPagamento === "prazo") {
-            const dias = Number(prazoDias);
-
+const dias = Number(prazoDias);
             if (
                 !Number.isSafeInteger(dias) ||
                 dias < 1 ||
@@ -383,14 +374,11 @@ function Caixa() {
                 return;
             }
         }
-
         finalizacaoEmAndamento.current = true;
         setIsFinalizando(true);
         setMensagemCaixa("");
-
         clearTimeout(temporizadorLeitura.current);
-
-        const dadosVenda = {
+const dadosVenda = {
             formaPagamento,
             ...(formaPagamento === "prazo"
                 ? {
@@ -403,28 +391,22 @@ function Caixa() {
                 quantidade: produto.quantidade
             }))
         };
-
         try {
-            const venda = await finalizarVenda(dadosVenda);
-
+const venda = await finalizarVenda(dadosVenda);
             setCarrinho([]);
             setClienteId("");
             setPesquisaProduto("");
-
             exibirMensagemCaixa(
                 `Venda #${venda.id} finalizada com sucesso. Total: ${
                     formatadorMoeda.format(venda.totalCentavos / 100)
                 }.`,
                 "sucesso"
             );
-
             try {
-                const resposta = await listarProdutos();
-
-                const produtos = Array.isArray(resposta)
+const resposta = await listarProdutos();
+const produtos = Array.isArray(resposta)
                     ? resposta
                     : resposta?.produtos ?? resposta?.dados ?? [];
-
                 setProdutosDisponiveis(produtos);
             } catch (error) {
                 console.error(
@@ -434,7 +416,6 @@ function Caixa() {
             }
         } catch (error) {
             console.error("Erro ao finalizar venda:", error);
-
             exibirMensagemCaixa(
                 error.message || "Erro ao finalizar venda."
             );
@@ -444,19 +425,14 @@ function Caixa() {
             setCodigoBarras("");
         }
     }
-
-    const campoClasse =
+const campoClasse =
         "w-full rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#EB1300] focus:ring-2 focus:ring-red-100 disabled:bg-stone-100";
-
     return (
         <main className="min-h-full bg-[#FEFCFA] px-4 py-4 text-[#292524] sm:px-6 lg:px-8">
             <div className="mx-auto grid w-full max-w-[1500px] grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
-
                 <section className="min-w-0">
-
                     {/* Campos de busca */}
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-
                         <div>
                             <label
                                 htmlFor="codigoBarras"
@@ -464,7 +440,6 @@ function Caixa() {
                             >
                                 Código de barras
                             </label>
-
                             <input
                                 id="codigoBarras"
                                 type="text"
@@ -477,7 +452,6 @@ function Caixa() {
                                 className={campoClasse}
                             />
                         </div>
-
                         <div className="relative">
                             <label
                                 htmlFor="pesquisaProduto"
@@ -485,7 +459,6 @@ function Caixa() {
                             >
                                 Buscar produto
                             </label>
-
                             <input
                                 id="pesquisaProduto"
                                 type="text"
@@ -497,7 +470,6 @@ function Caixa() {
                                 disabled={isFinalizando || carregandoProdutos}
                                 className={campoClasse}
                             />
-
                             {pesquisaProduto.trim() !== "" &&
                                 !carregandoProdutos && (
                                     <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-stone-200 bg-white shadow-lg">
@@ -522,7 +494,6 @@ function Caixa() {
                                                             Estoque: {produto.quantidadeEstoque ?? 0}
                                                         </span>
                                                     </span>
-
                                                     <span className="shrink-0 text-sm font-bold text-[#EB1300]">
                                                         {produto.precoVendaCentavos !== null
                                                             ? formatadorMoeda.format(
@@ -541,20 +512,17 @@ function Caixa() {
                                 )}
                         </div>
                     </div>
-
                     {carregandoProdutos && (
                         <p className="mt-2 text-xs text-stone-500">
                             Carregando produtos...
                         </p>
                     )}
-
                     {erroProdutos && (
                         <p className="mt-2 text-sm text-red-700">
                             {erroProdutos}
                         </p>
                     )}
-
-                    {/* Mensagem da operação */}
+                    
                     {mensagemCaixa && (
                         <p
                             role="alert"
@@ -568,18 +536,15 @@ function Caixa() {
                         </p>
                     )}
 
-                    {/* Carrinho */}
                     <div className="mt-6">
                         <div className="mb-3 flex items-center justify-between border-b border-stone-200 pb-3">
                             <h2 className="font-bold text-[#3B211B]">
                                 Itens da venda
                             </h2>
-
                             <span className="text-sm text-stone-500">
                                 {quantidadeTotal} {quantidadeTotal === 1 ? "item" : "itens"}
                             </span>
                         </div>
-
                         <ProdutosVenda
                             carrinho={carrinho}
                             aumentarQuantidade={aumentarQuantidade}
@@ -589,19 +554,16 @@ function Caixa() {
                         />
                     </div>
                 </section>
-
-                {/* Finalização */}
+                
                 <aside className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm xl:sticky xl:top-4">
                     <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-stone-600">
                             Total da venda
                         </span>
-
                         <span className="text-2xl font-extrabold text-[#EB1300]">
                             {formatadorMoeda.format(totalCentavos / 100)}
                         </span>
                     </div>
-
                     <div className="mt-3 border-t border-stone-200 pt-3">
                         <div className="mb-3 flex justify-between text-sm text-stone-500">
                             <span>Produtos diferentes</span>
@@ -609,7 +571,6 @@ function Caixa() {
                                 {carrinho.length}
                             </span>
                         </div>
-
                         <div className="flex justify-between text-sm text-stone-500">
                             <span>Quantidade total</span>
                             <span className="font-semibold text-stone-800">
@@ -617,7 +578,6 @@ function Caixa() {
                             </span>
                         </div>
                     </div>
-
                     <div className="mt-4">
                         <label
                             htmlFor="formaPagamento"
@@ -625,7 +585,6 @@ function Caixa() {
                         >
                             Pagamento
                         </label>
-
                         <select
                             id="formaPagamento"
                             value={formaPagamento}
@@ -642,7 +601,6 @@ function Caixa() {
                             <option value="prazo">Prazo</option>
                         </select>
                     </div>
-
                     {formaPagamento === "prazo" && (
                         <div className="mt-3 space-y-3 border-t border-stone-200 pt-3">
                             <div>
@@ -652,7 +610,6 @@ function Caixa() {
                                 >
                                     Cliente
                                 </label>
-
                                 <select
                                     id="clientePrazo"
                                     value={clienteId}
@@ -660,11 +617,7 @@ function Caixa() {
                                         setClienteId(event.target.value);
                                         setMensagemCaixa("");
                                     }}
-                                    disabled={
-                                        isFinalizando ||
-                                        carregandoClientes ||
-                                        clientesAutorizados.length === 0
-                                    }
+                                    disabled={isFinalizando || carregandoClientes}
                                     className={campoClasse}
                                 >
                                     <option value="">
@@ -672,17 +625,114 @@ function Caixa() {
                                             ? "Carregando clientes..."
                                             : "Selecione um cliente"}
                                     </option>
-
                                     {clientesAutorizados.map((cliente) => (
-                                        <option
-                                            key={cliente.id}
-                                            value={cliente.id}
-                                        >
+                                        <option key={cliente.id} value={cliente.id}>
                                             {cliente.nome}
                                         </option>
                                     ))}
                                 </select>
                             </div>
+
+                            {!carregandoClientes && (
+                                <div className="space-y-3">
+                                    {!mostrarCadastroCliente ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setMostrarCadastroCliente(true);
+                                                setMensagemCaixa("");
+                                            }}
+                                            disabled={isFinalizando}
+                                            className="text-sm font-semibold text-[#EB1300] hover:text-[#c91000] disabled:opacity-50"
+                                        >
+                                            + Cadastrar novo cliente
+                                        </button>
+                                    ) : (
+                                        <form
+                                            onSubmit={handleCadastrarCliente}
+                                            className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3"
+                                        >
+                                            <h3 className="text-sm font-bold text-stone-800">
+                                                Novo cliente
+                                            </h3>
+
+                                            <div>
+                                                <label
+                                                    htmlFor="nomeNovoCliente"
+                                                    className="mb-1.5 block text-sm font-semibold text-stone-700"
+                                                >
+                                                    Nome
+                                                </label>
+                                                <input
+                                                    id="nomeNovoCliente"
+                                                    type="text"
+                                                    value={dadosNovoCliente.nome}
+                                                    onChange={(event) =>
+                                                        setDadosNovoCliente((dados) => ({
+                                                            ...dados,
+                                                            nome: event.target.value
+                                                        }))
+                                                    }
+                                                    maxLength={120}
+                                                    placeholder="Nome completo"
+                                                    disabled={carregandoCadastroCliente}
+                                                    required
+                                                    className={campoClasse}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label
+                                                    htmlFor="cpfNovoCliente"
+                                                    className="mb-1.5 block text-sm font-semibold text-stone-700"
+                                                >
+                                                    CPF
+                                                </label>
+                                                <input
+                                                    id="cpfNovoCliente"
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={dadosNovoCliente.cpf}
+                                                    onChange={(event) =>
+                                                        setDadosNovoCliente((dados) => ({
+                                                            ...dados,
+                                                            cpf: event.target.value.replace(/\D/g, "").slice(0, 11)
+                                                        }))
+                                                    }
+                                                    maxLength={11}
+                                                    placeholder="Somente números"
+                                                    disabled={carregandoCadastroCliente}
+                                                    required
+                                                    className={campoClasse}
+                                                />
+                                            </div>
+
+                                            <div className="flex gap-2">
+                                                <button
+                                                    type="submit"
+                                                    disabled={carregandoCadastroCliente}
+                                                    className="flex-1 rounded-lg bg-[#EB1300] px-3 py-2.5 text-sm font-bold text-white transition hover:bg-[#c91000] disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    {carregandoCadastroCliente
+                                                        ? "Cadastrando..."
+                                                        : "Cadastrar cliente"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setMostrarCadastroCliente(false);
+                                                        setDadosNovoCliente({ nome: "", cpf: "" });
+                                                    }}
+                                                    disabled={carregandoCadastroCliente}
+                                                    className="rounded-lg border border-stone-300 px-3 py-2.5 text-sm font-semibold text-stone-600 transition hover:bg-stone-100 disabled:opacity-50"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </form>
+                                    )}
+                                </div>
+                            )}
 
                             <div>
                                 <label
@@ -691,7 +741,6 @@ function Caixa() {
                                 >
                                     Prazo para pagamento
                                 </label>
-
                                 <div className="flex items-center gap-2">
                                     <input
                                         id="prazoDias"
@@ -707,7 +756,6 @@ function Caixa() {
                                         disabled={isFinalizando}
                                         className={campoClasse}
                                     />
-
                                     <span className="text-sm text-stone-500">
                                         dias
                                     </span>
@@ -715,23 +763,18 @@ function Caixa() {
                             </div>
                         </div>
                     )}
-
                     <button
                         type="button"
                         onClick={handleFinalizarVenda}
                         disabled={
                             carrinho.length === 0 ||
                             isFinalizando ||
-                            (formaPagamento === "prazo" &&
-                                (carregandoClientes ||
-                                    clientesAutorizados.length === 0))
+                            (formaPagamento === "prazo" && carregandoClientes)
                         }
                         className={`mt-5 w-full rounded-lg px-4 py-3 text-sm font-bold text-white transition ${
                             carrinho.length === 0 ||
                             isFinalizando ||
-                            (formaPagamento === "prazo" &&
-                                (carregandoClientes ||
-                                    clientesAutorizados.length === 0))
+                            (formaPagamento === "prazo" && carregandoClientes)
                                 ? "cursor-not-allowed bg-stone-300"
                                 : "bg-[#EB1300] hover:bg-[#c91000]"
                         }`}
@@ -745,5 +788,4 @@ function Caixa() {
         </main>
     );
 }
-
 export default Caixa;
