@@ -11,8 +11,13 @@ import { autenticarOperador } from "./middlewares/autenticacaoMiddleware.js";
 
 const app = express();
 
+const origensPermitidas = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: origensPermitidas,
     allowedHeaders: ["Content-Type", "Authorization"],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 }));
