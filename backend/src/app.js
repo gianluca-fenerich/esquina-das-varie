@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 
@@ -6,6 +7,7 @@ import consultaExternaRoutes from "./routes/consultaExternaRoute.js";
 import vendasRoutes from "./routes/vendasRoute.js";
 import clientesRoutes from "./routes/clientesRoute.js";
 import contasReceberRoutes from "./routes/contasReceberRoute.js";
+import devolucoesRoutes from "./routes/devolucoesRoute.js";
 
 import { autenticarOperador } from "./middlewares/autenticacaoMiddleware.js";
 
@@ -35,5 +37,6 @@ app.use("/consulta-externa", autenticarOperador, consultaExternaRoutes);
 app.use("/vendas", autenticarOperador, vendasRoutes);
 app.use("/clientes", autenticarOperador, clientesRoutes);
 app.use("/contas-receber", autenticarOperador, contasReceberRoutes);
+app.use("/devolucoes", autenticarOperador, devolucoesRoutes);
 
 export default app;
