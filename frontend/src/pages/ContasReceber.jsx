@@ -212,7 +212,6 @@ function ContasReceber() {
     return (
         <main className="mt-6 space-y-5 text-[#292524]">
 
-            {/* Resumo financeiro */}
             <section className="flex flex-wrap items-center justify-between gap-5 border-b border-[#DCDCDC] pb-5">
 
                 <div>
@@ -264,7 +263,6 @@ function ContasReceber() {
                 </div>
             </section>
 
-            {/* Mensagens */}
             {erro && (
                 <p
                     role="alert"
@@ -283,10 +281,8 @@ function ContasReceber() {
                 </p>
             )}
 
-            {/* Área principal */}
             <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(320px,1fr)_minmax(360px,1.15fr)]">
 
-                {/* Lista de contas */}
                 <div className="overflow-hidden rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
 
                     <div className="border-b border-[#E7E5E4] px-5 py-4">
@@ -344,7 +340,6 @@ function ContasReceber() {
 
                     </div>
 
-                    {/* Itens da lista */}
                     <div className="max-h-[620px] divide-y divide-[#F0EFED] overflow-y-auto">
 
                         {contasFiltradas.length === 0 ? (
@@ -429,7 +424,6 @@ function ContasReceber() {
 
                 </div>
 
-                {/* Detalhes e recebimento */}
                 <div className="overflow-hidden rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
 
                     <div className="border-b border-[#E7E5E4] px-5 py-4">
@@ -459,7 +453,6 @@ function ContasReceber() {
                     ) : (
                         <div className="p-5">
 
-                            {/* Identificação */}
                             <div className="flex flex-wrap items-start justify-between gap-3">
 
                                 <div>
@@ -484,7 +477,6 @@ function ContasReceber() {
 
                             </div>
 
-                            {/* Informações financeiras */}
                             <div className="mt-6 grid grid-cols-2 gap-4">
 
                                 <div className="rounded-lg bg-[#F8F7F5] p-4">
@@ -537,7 +529,6 @@ function ContasReceber() {
 
                             </div>
 
-                            {/* Recebimento */}
                             <div className="mt-7 border-t border-[#E7E5E4] pt-5">
 
                                 <h4 className="font-bold text-[#3B211B]">
@@ -657,19 +648,13 @@ function ContasReceber() {
                                                 ? "Registrando recebimento..."
                                                 : "Registrar recebimento"}
                                         </button>
-
                                     </form>
                                 )}
-
                             </div>
-
                         </div>
                     )}
-
                 </div>
-
             </section>
-
         </main>
     );
 }

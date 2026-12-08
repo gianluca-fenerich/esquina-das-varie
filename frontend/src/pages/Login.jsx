@@ -28,22 +28,12 @@ function Login() {
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FEFCFA] px-4 py-12">
-            {/* Detalhes decorativos do fundo */}
             <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-[#F5CC26]/10 blur-3xl" />
 
             <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[#FB560B]/10 blur-3xl" />
 
             <section className="relative z-10 w-full max-w-md">
-                {/* Logo da loja */}
-                <div className="mb-[-1.5rem] flex justify-center">
-                    <img
-                        src={logoEsquina}
-                        alt="Logo Esquina das Variedades"
-                        className="h-38 w-54 object-contain sm:h-50"
-                    />
-                </div>
 
-                {/* Painel de login */}
                 <div className="rounded-[1rem] bg-[#EB1300] px-6 pb-8 pt-6 shadow-[0_20px_50px_rgba(120,30,15,0.16)] sm:px-10 sm:pb-5">
                     <div className="mb-8 text-center">
                         <h1 className="text-5xl font-black text-[#F5CC26]">

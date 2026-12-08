@@ -194,10 +194,8 @@ function App() {
         <div className="h-screen overflow-hidden bg-[#F5F5F5] text-[#292524]">
             <div className="flex h-full min-h-0">
 
-                {/* Sidebar desktop fixa */}
                 <aside className="hidden h-full w-72 shrink-0 flex-col overflow-hidden bg-[#EB1300] text-white lg:flex">
 
-                    {/* Logo e identidade da loja */}
                     <div className="shrink-0 border-b border-white/15 px-6 py-6">
                         <div className="flex flex-col items-center text-center">
                             <img
@@ -216,7 +214,6 @@ function App() {
                         </div>
                     </div>
 
-                    {/* Menu */}
                     <div className="min-h-0 flex-1 px-4 py-6">
                         <p className="mb-4 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">
                             Menu principal
@@ -225,7 +222,6 @@ function App() {
                         {renderizarNavegacao()}
                     </div>
 
-                    {/* Operador e logout */}
                     <div className="shrink-0 border-t border-white/15 p-4">
                         <div className="mb-4 rounded-xl bg-black/10 p-3">
                             <p className="text-xs text-white/60">
@@ -249,7 +245,6 @@ function App() {
 
                 <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
 
-                    {/* Navegação mobile */}
                     <div className="shrink-0 bg-[#EB1300] pt-3 lg:hidden">
                         {renderizarNavegacao(true)}
                     </div>
@@ -260,11 +255,9 @@ function App() {
                         </div>
                     )}
 
-                    {/* Área principal com scroll */}
                     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-2 sm:px-6 sm:pt-6 sm:pb-3 lg:px-8 lg:pt-8 lg:pb-3">
                         <div className="mx-auto w-full max-w-[1600px]">
 
-                            {/* Identificação da seção */}
                             <div className="flex items-center justify-center gap-3">
                             <img
                                 src={paginaSelecionada?.icone}
@@ -285,7 +278,6 @@ function App() {
                         </div>
                     </main>
 
-                    {/* Rodapé fixo */}
                     <footer className="shrink-0 border-t border-[#E7E5E4] bg-white px-4 py-3 text-center text-xs text-gray-500">
                         Esquina das Variedades · Sistema de Gestão
                     </footer>

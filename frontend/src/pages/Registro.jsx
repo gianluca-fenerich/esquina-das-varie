@@ -187,7 +187,6 @@ function Registro() {
     return (
         <main className="mt-6 space-y-5 text-[#292524]">
 
-            {/* Resumo da data selecionada */}
             <section className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCDCDC] pb-5">
 
                 <div>
@@ -227,7 +226,6 @@ function Registro() {
                                   )}
                         </p>
                     </div>
-
                 </div>
             </section>
 
@@ -240,10 +238,8 @@ function Registro() {
                 </p>
             )}
 
-            {/* Área principal */}
             <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(250px,0.85fr)_minmax(280px,1fr)_minmax(340px,1.2fr)]">
 
-                {/* Calendário */}
                 <div className="rounded-xl border border-[#E7E5E4] bg-white p-5 shadow-sm">
 
                     <div className="mb-5 flex items-center justify-between gap-2">
@@ -257,10 +253,8 @@ function Registro() {
                                 Selecione uma data
                             </p>
                         </div>
-
                     </div>
 
-                    {/* Navegação do mês */}
                     <div className="mb-4 flex items-center justify-between">
 
                         <button
@@ -284,10 +278,8 @@ function Registro() {
                         >
                             ›
                         </button>
-
                     </div>
 
-                    {/* Dias da semana */}
                     <div className="grid grid-cols-7 gap-1">
 
                         {diasSemana.map((dia) => (
@@ -299,7 +291,6 @@ function Registro() {
                             </div>
                         ))}
 
-                        {/* Dias do mês */}
                         {diasCalendario.map((dia, indice) => {
                             if (dia === null) {
                                 return (
@@ -348,7 +339,6 @@ function Registro() {
 
                     </div>
 
-                    {/* Legenda */}
                     <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-[#F0EFED] pt-4">
 
                         <div className="flex items-center gap-2">
@@ -364,12 +354,9 @@ function Registro() {
                                 Hoje
                             </span>
                         </div>
-
                     </div>
-
                 </div>
 
-                {/* Lista de vendas */}
                 <div className="overflow-hidden rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
 
                     <div className="border-b border-[#E7E5E4] px-5 py-4">
@@ -461,12 +448,9 @@ function Registro() {
                                 );
                             })
                         )}
-
                     </div>
-
                 </div>
 
-                {/* Detalhes da venda */}
                 <div className="overflow-hidden rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
 
                     <div className="border-b border-[#E7E5E4] px-5 py-4">
@@ -478,7 +462,6 @@ function Registro() {
                         <p className="mt-1 text-xs text-gray-500">
                             Produtos e valores da operação
                         </p>
-
                     </div>
 
                     {!vendaSelecionada ? (
@@ -495,12 +478,10 @@ function Registro() {
                                     ? "Aguarde enquanto consultamos os dados."
                                     : "Selecione uma venda na lista para consultar seus produtos."}
                             </p>
-
                         </div>
                     ) : (
                         <div className="p-5">
 
-                            {/* Identificação da venda */}
                             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
                                 <div>
@@ -520,10 +501,8 @@ function Registro() {
                                         vendaSelecionada.formaPagamento
                                     ] || vendaSelecionada.formaPagamento}
                                 </span>
-
                             </div>
 
-                            {/* Cabeçalho dos produtos */}
                             <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-[#E7E5E4] pb-2">
 
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
@@ -533,10 +512,8 @@ function Registro() {
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
                                     Subtotal
                                 </p>
-
                             </div>
 
-                            {/* Produtos */}
                             <div className="max-h-[330px] space-y-4 overflow-y-auto">
 
                                 {vendaSelecionada.itens.map((item) => (
@@ -563,13 +540,11 @@ function Registro() {
                                                 item.subtotalCentavos / 100
                                             )}
                                         </p>
-
                                     </div>
                                 ))}
 
                             </div>
 
-                            {/* Total */}
                             <div className="mt-6 flex items-center justify-between gap-3 border-t-2 border-[#E7E5E4] pt-4">
 
                                 <span className="text-sm font-bold text-[#3B211B]">
@@ -581,16 +556,11 @@ function Registro() {
                                         vendaSelecionada.totalCentavos / 100
                                     )}
                                 </span>
-
                             </div>
-
                         </div>
                     )}
-
                 </div>
-
             </section>
-
         </main>
     );
 }
