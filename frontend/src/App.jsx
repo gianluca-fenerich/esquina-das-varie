@@ -11,34 +11,39 @@ import logoEsquina from "./assets/images/tiopatinhas.png";
 import { useAuth } from "./contexts/AuthContext";
 import { sairDaSessao } from "./services/supabaseAuthService";
 
+import caixaIcone from "./assets/icons/caixa.png";
+import produtosIcone from "./assets/icons/produtos.png";
+import registroIcone from "./assets/icons/registro.png";
+import contasReceberIcone from "./assets/icons/contas-receber.png";
+
 const paginas = [
     {
         id: "caixa",
         nome: "Caixa",
         descricao: "Frente de caixa",
         simbolo: "C",
-        icone: "/src/assets/icons/caixa.png"
+        icone: caixaIcone
     },
     {
         id: "produtos",
         nome: "Produtos",
         descricao: "Catálogo e estoque",
         simbolo: "P",
-        icone: "/src/assets/icons/produtos.png"
+        icone: produtosIcone
     },
     {
         id: "registro",
         nome: "Registro",
         descricao: "Histórico de vendas",
         simbolo: "R",
-        icone: "/src/assets/icons/registro.png"
+        icone: registroIcone
     },
     {
         id: "contas-receber",
         nome: "Contas a Receber",
         descricao: "Controle de recebimentos",
         simbolo: "CR",
-        icone: "/src/assets/icons/contas-receber.png"
+        icone: contasReceberIcone
     }
 ];
 
