@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { entrarComEmailSenha } from "../services/supabaseAuthService";
+import logoEsquina from "../assets/images/tiopatinhas.png";
 
 function Login() {
     const [email, setEmail] = useState("");
@@ -36,7 +37,7 @@ function Login() {
                 {/* Logo da loja */}
                 <div className="mb-[-1.5rem] flex justify-center">
                     <img
-                        src="/src/assets/images/tiopatinhas.png"
+                        src={logoEsquina}
                         alt="Logo Esquina das Variedades"
                         className="h-38 w-54 object-contain sm:h-50"
                     />
