@@ -44,7 +44,7 @@ const paginas = [
         descricao: "Controle de recebimentos",
         simbolo: "CR",
         icone: contasReceberIcone
-    }
+    },
 ];
 
 function IconeNavegacao({ pagina, ativa }) {
@@ -52,27 +52,29 @@ function IconeNavegacao({ pagina, ativa }) {
 
     return (
         <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-            {!iconeCarregado && (
+            {!pagina.icone || !iconeCarregado ? (
                 <span
                     aria-hidden="true"
                     className="text-sm font-bold"
                 >
                     {pagina.simbolo}
                 </span>
-            )}
+            ) : null}
 
-            <img
-                src={pagina.icone}
-                alt=""
-                aria-hidden="true"
-                onLoad={() => setIconeCarregado(true)}
-                onError={() => setIconeCarregado(false)}
-                className={`
-                    h-6 w-6 object-contain
-                    ${ativa ? "brightness-0" : "brightness-0 invert"}
-                    ${iconeCarregado ? "block" : "hidden"}
-                `}
-            />
+            {pagina.icone && (
+                <img
+                    src={pagina.icone}
+                    alt=""
+                    aria-hidden="true"
+                    onLoad={() => setIconeCarregado(true)}
+                    onError={() => setIconeCarregado(false)}
+                    className={`
+                        h-6 w-6 object-contain
+                        ${ativa ? "brightness-0" : "brightness-0 invert"}
+                        ${iconeCarregado ? "block" : "hidden"}
+                    `}
+                />
+            )}
         </span>
     );
 }
@@ -259,17 +261,23 @@ function App() {
                         <div className="mx-auto w-full max-w-[1600px]">
 
                             <div className="flex items-center justify-center gap-3">
-                            <img
-                                src={paginaSelecionada?.icone}
-                                alt=""
-                                aria-hidden="true"
-                                className="h-15 w-15 object-contain brightness-0 saturate-100 [filter:brightness(0)_saturate(100%)_invert(16%)_sepia(98%)_saturate(5425%)_hue-rotate(1deg)_brightness(95%)_contrast(112%)]"
-                            />
+                                {paginaSelecionada?.icone ? (
+                                    <img
+                                        src={paginaSelecionada.icone}
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="h-15 w-15 object-contain brightness-0 saturate-100 [filter:brightness(0)_saturate(100%)_invert(16%)_sepia(98%)_saturate(5425%)_hue-rotate(1deg)_brightness(95%)_contrast(112%)]"
+                                    />
+                                ) : (
+                                    <span className="flex h-15 w-15 items-center justify-center text-4xl font-extrabold text-[#EB1300]">
+                                        {paginaSelecionada?.simbolo}
+                                    </span>
+                                )}
 
-                            <h1 className="text-4xl font-extrabold uppercase tracking-wide text-[#EB1300]">
-                                {paginaSelecionada?.nome}
-                            </h1>
-                        </div>
+                                <h1 className="text-4xl font-extrabold uppercase tracking-wide text-[#EB1300]">
+                                    {paginaSelecionada?.nome}
+                                </h1>
+                            </div>
 
                             <div className="mt-6">
                                 {renderizarPagina()}

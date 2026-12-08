@@ -9,6 +9,7 @@ import ListagemProdutos from "../components/ListagemProdutos";
 import CadastroProduto from "../components/CadastroProduto";
 import EdicaoProduto from "../components/EdicaoProduto";
 import ExclusaoProduto from "../components/ExclusaoProduto";
+import DevolucoesProdutos from "../components/DevolucoesProdutos";
 
 function Produtos() {
     const {
@@ -179,6 +180,10 @@ function Produtos() {
                     confirmarExclusaoProduto={confirmarExclusaoProduto}
                     formatarMoeda={formatarMoeda}
                 />
+            )}
+
+            {secaoAtual === "devolucoes" && (
+                <DevolucoesProdutos />
             )}
         </main>
     );

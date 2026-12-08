@@ -2,7 +2,8 @@ export const SECOES = [
     { id: "listagem", nome: "Listagem" },
     { id: "cadastro", nome: "Cadastro" },
     { id: "edicao", nome: "Edição" },
-    { id: "exclusao", nome: "Exclusão" }
+    { id: "exclusao", nome: "Exclusão" },
+    { id: "devolucoes", nome: "Devoluções" }
 ];
 
 export const FORMULARIO_VAZIO = {
