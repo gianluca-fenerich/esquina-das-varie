@@ -37,6 +37,9 @@ const [mensagemCaixa, setMensagemCaixa] = useState("");
 
 const [tipoMensagem, setTipoMensagem] = useState("erro");
 const [formaPagamento, setFormaPagamento] = useState("dinheiro");
+const [valorRecebidoTroco, setValorRecebidoTroco] = useState("");
+const [trocoCalculado, setTrocoCalculado] = useState(null);
+const [erroTroco, setErroTroco] = useState("");
 
 const [prazoDias, setPrazoDias] = useState("15");
 const [isFinalizando, setIsFinalizando] = useState(false);
@@ -83,6 +86,50 @@ const pesquisa = normalizarTexto(pesquisaProduto);
 function exibirMensagemCaixa(mensagem, tipo = "erro") {
         setMensagemCaixa(mensagem);
         setTipoMensagem(tipo);
+    }
+
+    function calcularTroco() {
+        const valorInformado = valorRecebidoTroco.trim();
+
+        if (!valorInformado) {
+            setErroTroco("Informe o valor recebido do cliente.");
+            setTrocoCalculado(null);
+            return;
+        }
+
+        // Aceita valores no formato brasileiro (20,50) ou com ponto (20.50).
+        if (!/^\d+(?:[.,]\d{1,2})?$/.test(valorInformado)) {
+            setErroTroco("Informe um valor válido, como 20,00.");
+            setTrocoCalculado(null);
+            return;
+        }
+
+        if (carrinho.length === 0 || totalCentavos <= 0) {
+            setErroTroco("Adicione produtos à venda antes de calcular o troco.");
+            setTrocoCalculado(null);
+            return;
+        }
+
+        const valorRecebido = Number(valorInformado.replace(",", "."));
+        const valorRecebidoCentavos = Math.round(valorRecebido * 100);
+
+        if (
+            !Number.isFinite(valorRecebido) ||
+            !Number.isSafeInteger(valorRecebidoCentavos)
+        ) {
+            setErroTroco("Informe um valor válido.");
+            setTrocoCalculado(null);
+            return;
+        }
+
+        if (valorRecebidoCentavos < totalCentavos) {
+            setErroTroco("O valor recebido é inferior ao total da venda.");
+            setTrocoCalculado(null);
+            return;
+        }
+
+        setTrocoCalculado(valorRecebidoCentavos - totalCentavos);
+        setErroTroco("");
     }
 
     async function handleCadastrarCliente(event) {
@@ -165,6 +212,12 @@ function exibirMensagemCaixa(mensagem, tipo = "erro") {
             clearTimeout(temporizadorLeitura.current);
         };
     }, []);
+
+    useEffect(() => {
+        setValorRecebidoTroco("");
+        setTrocoCalculado(null);
+        setErroTroco("");
+    }, [carrinho]);
 
     useEffect(() => {
         let componenteAtivo = true;
@@ -563,6 +616,65 @@ const campoClasse =
                         <span className="text-2xl font-extrabold text-[#EB1300]">
                             {formatadorMoeda.format(totalCentavos / 100)}
                         </span>
+                    </div>
+                    <div className="mt-4 rounded-lg border border-stone-200 bg-[#FEFCFA] p-3">
+                        <h3 className="text-sm font-bold text-[#3B211B]">
+                            Calculadora de troco
+                        </h3>
+
+                        <p className="mt-1 text-xs text-stone-500">
+                            Informe quanto o cliente entregou em dinheiro.
+                        </p>
+
+                        <div className="mt-3 flex gap-2">
+                            <input
+                                type="text"
+                                inputMode="decimal"
+                                value={valorRecebidoTroco}
+                                onChange={(event) => {
+                                    setValorRecebidoTroco(event.target.value);
+                                    setTrocoCalculado(null);
+                                    setErroTroco("");
+                                }}
+                                onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                        event.preventDefault();
+                                        calcularTroco();
+                                    }
+                                }}
+                                placeholder="Ex.: 50,00"
+                                aria-label="Valor recebido do cliente"
+                                disabled={isFinalizando}
+                                className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#EB1300] focus:ring-2 focus:ring-red-100 disabled:bg-stone-100"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={calcularTroco}
+                                disabled={isFinalizando || carrinho.length === 0}
+                                className="rounded-lg bg-[#3B211B] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#59352D] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                Calcular
+                            </button>
+                        </div>
+
+                        {erroTroco && (
+                            <p className="mt-2 text-xs font-medium text-red-700" role="alert">
+                                {erroTroco}
+                            </p>
+                        )}
+
+                        {trocoCalculado !== null && (
+                            <div className="mt-3 rounded-lg border border-green-200 bg-green-50 p-3">
+                                <p className="text-xs font-medium text-green-800">
+                                    Troco a devolver
+                                </p>
+
+                                <p className="mt-1 text-2xl font-extrabold text-green-700">
+                                    {formatadorMoeda.format(trocoCalculado / 100)}
+                                </p>
+                            </div>
+                        )}
                     </div>
                     <div className="mt-3 border-t border-stone-200 pt-3">
                         <div className="mb-3 flex justify-between text-sm text-stone-500">
