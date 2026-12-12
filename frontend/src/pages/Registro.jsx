@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import { listarVendasPorData } from "../services/vendasService";
@@ -137,6 +138,21 @@ function Registro() {
         (venda) => venda.id === vendaSelecionadaId
     );
 
+    const totaisPorFormaPagamento = vendas.reduce(
+        (totais, venda) => {
+            if (Object.prototype.hasOwnProperty.call(totais, venda.formaPagamento)) {
+                totais[venda.formaPagamento] += venda.totalCentavos;
+            }
+
+            return totais;
+        },
+        {
+            pix: 0,
+            cartao: 0,
+            dinheiro: 0
+        }
+    );
+
     const totalVendidoCentavos = vendas.reduce(
         (total, venda) => total + venda.totalCentavos,
         0
@@ -199,7 +215,7 @@ function Registro() {
                     </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6">
+                <div className="flex flex-wrap items-start gap-6">
 
                     <div>
                         <p className="text-xs font-semibold text-gray-500">
@@ -225,6 +241,26 @@ function Registro() {
                                       totalVendidoCentavos / 100
                                   )}
                         </p>
+
+                        <div className="mt-2 space-y-1 text-xs text-gray-600">
+                            <p>
+                                Pix: <span className="font-semibold tabular-nums">
+                                    {isCarregando ? "—" : formatadorMoeda.format(totaisPorFormaPagamento.pix / 100)}
+                                </span>
+                            </p>
+
+                            <p>
+                                Cartão: <span className="font-semibold tabular-nums">
+                                    {isCarregando ? "—" : formatadorMoeda.format(totaisPorFormaPagamento.cartao / 100)}
+                                </span>
+                            </p>
+
+                            <p>
+                                Dinheiro: <span className="font-semibold tabular-nums">
+                                    {isCarregando ? "—" : formatadorMoeda.format(totaisPorFormaPagamento.dinheiro / 100)}
+                                </span>
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
